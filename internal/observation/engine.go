@@ -429,7 +429,7 @@ func Run(ctx context.Context, in Input) []Observation {
 				obs = append(obs, Observation{
 					ID:            makeID("ai_chain", chain.Title, in.Target),
 					JobID:         in.JobID,
-					Title:         fmt.Sprintf("⚡ [AI Chain] %s", chain.Title),
+					Title:         fmt.Sprintf("[AI Chain] %s", chain.Title),
 					Asset:         asset,
 					Evidence:      evidence,
 					WhyItMatters:  chain.Impact,
@@ -448,7 +448,7 @@ func Run(ctx context.Context, in Input) []Observation {
 				obs = append(obs, Observation{
 					ID:            makeID("ai_key_insight", jobAnalysis.KeyInsight, in.Target),
 					JobID:         in.JobID,
-					Title:         fmt.Sprintf("🎯 [AI] %s", jobAnalysis.KeyInsight),
+					Title:         fmt.Sprintf("[AI] %s", jobAnalysis.KeyInsight),
 					Asset:         jobAnalysis.TopTarget,
 					Evidence:      []Evidence{{Source: "ai", Type: "key_insight", Value: jobAnalysis.KeyInsight}},
 					WhyItMatters:  jobAnalysis.RiskJustification,

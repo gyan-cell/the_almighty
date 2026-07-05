@@ -27,7 +27,7 @@ const (
 //   - Superior code and security corpus training
 //   - Outperforms DeepSeek-R1-32B on coding benchmarks at 5.2GB
 var modelPriority = []string{
-	"qwen3:8b",        // ⭐ BEST FOSS VAPT model 2025 — native thinking mode
+	"qwen3:8b",        // BEST FOSS VAPT model 2025 -- native thinking mode
 	"qwen3:14b",       // Best for VAPT if RAM allows (~9GB)
 	"qwen3",           // any qwen3 variant
 	"deepseek-coder:6.7b",

@@ -2,7 +2,7 @@
 
 First off — thank you for taking the time to contribute. Every line of code, bug report, and documentation improvement makes this tool more powerful for the security community.
 
-## 📋 Table of Contents
+##  Table of Contents
 
 - [Code of Conduct](#code-of-conduct)
 - [How Can I Contribute?](#how-can-i-contribute)
@@ -21,20 +21,20 @@ This project follows the Contributor Covenant Code of Conduct. By participating,
 
 ## How Can I Contribute?
 
-### 🐛 Reporting Bugs
+###  Reporting Bugs
 Open an issue using the **Bug Report** template. Include:
 - Your OS and Go version
 - The exact command or action that triggered the bug
 - Full log output (set `LOG_LEVEL=debug` if possible)
 - Expected vs actual behavior
 
-### 💡 Suggesting Features
+###  Suggesting Features
 Open an issue using the **Feature Request** template. Describe:
 - The problem you are trying to solve
 - Your proposed solution
 - Any alternative approaches you considered
 
-### 🔒 Reporting Security Vulnerabilities
+###  Reporting Security Vulnerabilities
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 See [SECURITY.md](./SECURITY.md) for the responsible disclosure process.
 
@@ -189,10 +189,10 @@ go build ./cmd/api
 Every I/O operation **must** respect the passed context. Never use `context.Background()` inside scanner logic — always propagate the context from the caller:
 
 ```go
-// ✅ Correct
+//  Correct
 resp, err := httpengine.Get(ctx, url)
 
-// ❌ Wrong — breaks pipeline cancellation
+//  Wrong — breaks pipeline cancellation
 resp, err := httpengine.Get(context.Background(), url)
 ```
 
@@ -200,13 +200,13 @@ resp, err := httpengine.Get(context.Background(), url)
 Scanners should never `panic` or `log.Fatal`. Return an empty findings slice on errors and log using the project logger:
 
 ```go
-// ✅ Correct
+//  Correct
 if err != nil {
     logger.Warn("mycheck: probe failed for %s: %v", ep, err)
     continue
 }
 
-// ❌ Wrong
+//  Wrong
 if err != nil {
     panic(err)
 }

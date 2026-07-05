@@ -32,8 +32,8 @@ import (
 // RunBountyPipeline executes the full bug-bounty reconnaissance pipeline.
 func RunBountyPipeline(j types.Job) {
 	start := time.Now()
-	logger.Info("🚀 Bounty pipeline starting for target: %s", j.Target)
-	logger.Info("🤖 AI Engine: %s | Available: %v", ai.GetClient().ModelName(), ai.GetClient().IsAvailable())
+	logger.Info("Bounty pipeline starting for target: %s", j.Target)
+	logger.Info("AI Engine: %s | Available: %v", ai.GetClient().ModelName(), ai.GetClient().IsAvailable())
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
 	defer cancel()
@@ -98,7 +98,7 @@ func RunBountyPipeline(j types.Job) {
 
 	storage.SaveLines(j.ID, "alive_urls.txt", aliveURLs)
 	storage.SaveLines(j.ID, "alive_subdomains.txt", aliveSubdomains)
-	logger.Info("PHASE 1 ✔ — %d active targets", len(activeTargets))
+	logger.Info("PHASE 1 done — %d active targets", len(activeTargets))
 
 	// ── PHASE 1.5: WHOIS & DNS RECON ──────────────────────────────────────────
 	logger.Infra("━━ PHASE 1.5: Target Infrastructure Recon ━━")
@@ -106,7 +106,7 @@ func RunBountyPipeline(j types.Job) {
 		runWhois(ctx, j.ID, j.Target),
 		runDNSRecon(ctx, j.ID, j.Target),
 	})
-	logger.Infra("PHASE 1.5 ✔ — WHOIS and deep DNS completed")
+	logger.Infra("PHASE 1.5 done — WHOIS and deep DNS completed")
 
 	// ── PHASE 2 to 7: PER-SUBDOMAIN PARALLEL EXECUTION ───────────────────────
 	logger.Info("━━ PHASE 2-7: Parallel Subdomain Fast-tracking ━━")
@@ -368,7 +368,7 @@ func RunBountyPipeline(j types.Job) {
 	logger.Info("━━ PHASE 7: Web Vulnerability Scan ━━")
 	webvulnRes := runWebVuln(ctx, j.ID, j.Target, allURLs, j.Options)
 	storage.Global.AppendResults(j.ID, []types.ModuleResult{webvulnRes})
-	logger.Info("PHASE 7 ✔ — %d webvuln findings", len(webvulnRes.Findings))
+	logger.Info("PHASE 7 done — %d webvuln findings", len(webvulnRes.Findings))
 
 	// ── PHASE 7.5: STATIC ANALYSIS (SEMGREP) ───────────────────────────────────
 	logger.Info("━━ PHASE 7.5: Static Analysis (Semgrep) ━━")
@@ -386,7 +386,7 @@ func RunBountyPipeline(j types.Job) {
 	if b, err := json.MarshalIndent(semData, "", "  "); err == nil {
 		storage.Global.SaveArtifact(j.ID, "semgrep.json", b)
 	}
-	logger.Info("PHASE 7.5 ✔ — %d semgrep findings", len(semData))
+	logger.Info("PHASE 7.5 done — %d semgrep findings", len(semData))
 
 	// ── PHASE 8: PRIORITIZATION ───────────────────────────────────────────────
 	logger.Info("━━ PHASE 8: Priority Scoring ━━")
@@ -432,7 +432,7 @@ func RunBountyPipeline(j types.Job) {
 	}
 	storage.Global.AppendResults(j.ID, []types.ModuleResult{{Module: "priority", Target: "global", Findings: priorityFindings}})
 
-	logger.Info("PHASE 8 ✔ — %d high-priority targets", len(highPriority))
+	logger.Info("PHASE 8 done — %d high-priority targets", len(highPriority))
 
 	// ── PHASE 9: OBSERVATION ENGINE ───────────────────────────────────────────
 	logger.Info("━━ PHASE 9: Observation Engine ━━")
@@ -452,7 +452,7 @@ func RunBountyPipeline(j types.Job) {
 	}
 
 	observations := obsEngine.Run(ctx, obsInput)
-	logger.Info("PHASE 9 ✔ — %d observations generated", len(observations))
+	logger.Info("PHASE 9 done — %d observations generated", len(observations))
 
 	// Convert observation engine types to storage types
 	var typeObs []types.Observation
@@ -516,13 +516,13 @@ func RunBountyPipeline(j types.Job) {
 	htmlReport := report.GenerateHTML(j.ID, j.Target, typeObs)
 	storage.Global.SaveArtifact(j.ID, "report.html", htmlReport)
 
-	logger.Info("PHASE 10 ✔ — Reports saved (md, json, html)")
+	logger.Info("PHASE 10 done — Reports saved (md, json, html)")
 
 	// ── PHASE 11: ACUNETIX — Feed discovered targets into Acunetix ────────────
 	if acunetix.IsConfigured() {
 		logger.Info("━━ PHASE 11: Acunetix Integration ━━")
 		runAcunetixPhase(context.Background(), j.ID, j.Target, aliveURLs)
-		logger.Info("PHASE 11 ✔ — Acunetix scans queued")
+		logger.Info("PHASE 11 done — Acunetix scans queued")
 	}
 
 	// ── DONE ─────────────────────────────────────────────────────────────────

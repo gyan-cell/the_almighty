@@ -600,7 +600,7 @@ input[type=checkbox]{width:auto;accent-color:var(--v);cursor:pointer}
 <!-- ══ HEADER ══ -->
 <header class="hdr">
   <div class="logo">
-    <div class="logo-mark">⚔</div>
+    <div class="logo-mark">RE</div>
     <div>
       <div class="logo-text">THE_ALMIGHTY</div>
       <div class="logo-sub">Security Platform v2</div>
@@ -777,7 +777,7 @@ input[type=checkbox]{width:auto;accent-color:var(--v);cursor:pointer}
     </div>
     <div class="empty-title">No Target Selected</div>
     <div class="empty-sub">Enter a target domain and launch a scan, or select an existing job from the sidebar to view results.</div>
-    <div class="empty-hint">⚡ Select scan type → Enter target → Launch Scan</div>
+    <div class="empty-hint">Select scan type &rarr; Enter target &rarr; Launch Scan</div>
   </div>
 
   <div id="job-detail" style="display:none;flex:1;display:flex;flex-direction:column;gap:14px">
@@ -953,7 +953,7 @@ input[type=checkbox]{width:auto;accent-color:var(--v);cursor:pointer}
   <div class="rpanel chat-panel" id="rpanel-ai">
     <div class="ai-chat-history" id="ai-chat-history">
       <div style="color:var(--txt3);font-size:11px;text-align:center;padding:30px 10px;line-height:1.7">
-        <div style="font-size:24px;margin-bottom:8px">🧠</div>
+        <div style="font-size:24px;margin-bottom:8px;font-family:var(--mono);color:var(--v);font-weight:700;">AI</div>
         <strong style="color:var(--txt2)">Intelligence RAG Ready</strong><br/>
         Ask about logic flaws, attack chains,<br/>or request a PoC for any finding.
       </div>
@@ -1881,7 +1881,7 @@ function renderPipeline(rec) {
   }
   el.innerHTML = steps.map(([m, s], i) => {
     const cls = s.status === 'done' ? 'done' : s.status === 'running' ? 'running' : s.status === 'fail' ? 'fail' : 'pending';
-    const sym = s.status === 'done' ? '✓' : s.status === 'running' ? '…' : s.status === 'fail' ? '✗' : (i + 1);
+    const sym = s.status === 'done' ? 'ok' : s.status === 'running' ? '...' : s.status === 'fail' ? 'err' : (i + 1);
     const cnt = (s.count != null) ? ` <span style="color:var(--txt3)">${s.count}</span>` : '';
     const sub = (s.sub && s.status === 'running') ? ` <span style="color:#a855f7">${s.sub}</span>` : '';
     const tip = `${m} ${s.status||''} ${s.elapsed||''}${s.scanName?' · '+s.scanName:''}`.trim();
@@ -2741,7 +2741,7 @@ async function checkAI() {
     const txt  = document.getElementById('ai-pill-txt');
     if (d.available || d.payloads_enabled) {
       pill.className = 'status-pill online'; dot.className = 'status-dot pulse';
-      const pBadge = d.payloads_enabled ? ' ⚡' : '';
+      const pBadge = d.payloads_enabled ? ' [GEN]' : '';
       txt.textContent = `AI · ${d.model || d.payload_model || 'offline'}${pBadge}`;
       const sel = document.getElementById('ai-model-sel');
       if (sel && d.models && d.models.length) {
@@ -2922,8 +2922,8 @@ window.showFindingDetail = function(vtid, idx) {
 
   const tags = [];
   ['wstg','owasp','cwe','surface','context','confidence','source','engine','cloud'].forEach(k=>{ if(m[k]) tags.push(`${k}: ${m[k]}`); });
-  if(m.verified!==undefined) tags.push(m.verified ? 'verified ✓' : 'needs-verify');
-  let html = tags.length ? `<div class="fmodal-tags">${tags.map(t=>`<span class="fmodal-tag" style="${t==='verified ✓'?'color:var(--g);border-color:var(--g)':t==='needs-verify'?'color:var(--a)':''}">${esc(t)}</span>`).join('')}</div>` : '';
+  if(m.verified!==undefined) tags.push(m.verified ? 'verified' : 'needs-verify');
+  let html = tags.length ? `<div class="fmodal-tags">${tags.map(t=>`<span class="fmodal-tag" style="${t==='verified'?'color:var(--g);border-color:var(--g)':t==='needs-verify'?'color:var(--a)':''}">` + esc(t) + `</span>`).join('')}</div>` : '';
 
   html += row('Target', f.value);
   const shown = new Set(['severity','owasp','cwe','surface','context','confidence','source','engine','cloud','wstg','verified','request','response']);

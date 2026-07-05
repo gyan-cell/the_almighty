@@ -27,7 +27,7 @@ func GenerateMarkdown(jobID, target string, obs []types.Observation) []byte {
 	var buf bytes.Buffer
 	now := time.Now().Format("2006-01-02 15:04")
 
-	fmt.Fprintf(&buf, "# 🔍 Reconnaissance Report\n\n")
+	fmt.Fprintf(&buf, "# Reconnaissance Report\n\n")
 	fmt.Fprintf(&buf, "**Target:** `%s`  \n", target)
 	fmt.Fprintf(&buf, "**Job ID:** `%s`  \n", jobID)
 	fmt.Fprintf(&buf, "**Generated:** %s  \n", now)
@@ -69,7 +69,7 @@ func GenerateMarkdown(jobID, target string, obs []types.Observation) []byte {
 		fmt.Fprintf(&buf, "#### Suggested Test\n\n```\n%s\n```\n\n", o.SuggestedTest)
 
 		if o.AIWriteup != "" {
-			fmt.Fprintf(&buf, "<details>\n<summary>🤖 AI Analysis</summary>\n\n%s\n\n</details>\n\n", o.AIWriteup)
+			fmt.Fprintf(&buf, "<details>\n<summary>AI Analysis</summary>\n\n%s\n\n</details>\n\n", o.AIWriteup)
 		}
 
 		fmt.Fprintf(&buf, "---\n\n")
@@ -148,15 +148,15 @@ func severityCounts(obs []types.Observation) map[string]int {
 func severityEmoji(sev string) string {
 	switch sev {
 	case "critical":
-		return "🔴"
+		return "[CRIT]"
 	case "high":
-		return "🟠"
+		return "[HIGH]"
 	case "medium":
-		return "🟡"
+		return "[MED]"
 	case "low":
-		return "🟢"
+		return "[LOW]"
 	default:
-		return "🔵"
+		return "[INFO]"
 	}
 }
 
@@ -207,7 +207,7 @@ footer{margin-top:48px;text-align:center;color:var(--mut);font-size:.8rem;}
 </style>
 </head>
 <body>
-<h1>🔍 Reconnaissance Report</h1>
+<h1>Reconnaissance Report</h1>
 <div class="meta">
   Target: <strong>{{.Target}}</strong> &nbsp;|&nbsp; Job: <code>{{.JobID}}</code> &nbsp;|&nbsp; Generated: {{.GeneratedAt}}
 </div>
@@ -256,7 +256,7 @@ footer{margin-top:48px;text-align:center;color:var(--mut);font-size:.8rem;}
 
     {{if $o.AIWriteup}}
     <div class="ai-section">
-      <div class="ai-label">🤖 AI Analysis (mistral)</div>
+      <div class="ai-label">AI Analysis</div>
       <div class="ai-content">{{$o.AIWriteup}}</div>
     </div>
     {{end}}

@@ -402,7 +402,7 @@ func runAcunetixPhase(ctx context.Context, jobID, rootDomain string, targetURLs 
 		Target:   rootDomain,
 		Findings: findings,
 	}})
-	logger.Info("acunetix[%s]: ✔ %d scans launched — group %s", jobID, len(result.Scans), result.GroupURL)
+	logger.Info("acunetix[%s]: %d scans launched -- group %s", jobID, len(result.Scans), result.GroupURL)
 }
 
 // buildLiveURLsFromSubResults extracts live subdomain URLs from a subdomain

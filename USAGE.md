@@ -61,7 +61,7 @@ export OOB_CALLBACK_URL=oob.example.com          # optional: interactsh / extern
 - **Semantic routing**: parameter names like `redirect_url`, `template_name`, `file_path` auto-prioritize SSRF/SSTI/LFI payloads (deterministic, no LLM required).
 - AI payloads now cover **XSS, SQLi, SSTI, LFI** (context-aware via reflection + WAF + CSP + param semantics).
 - All built-in wordlists are **non-destructive** (no DROP/DELETE/RCE wrappers); destructive lines are filtered from custom payloads too.
-- AI status pill in the UI shows `⚡` when payload generation is active.
+- AI status pill in the UI shows `` when payload generation is active.
 - `/api/ai-status` reports `payloads_enabled` + `payload_model`.
 
 ---
@@ -330,7 +330,7 @@ Context-scoped auth (`WithAuth`), per-host rate limiter, scope allowlist guard
 | SARIF 2.1.0 export | GitHub code-scanning / DefectDojo |
 | Artifacts | JS files, JSON/MD/HTML reports, downloadable per job |
 | Deep-link | `#job=<id>` to share a job view |
-| AI status pill | model + `⚡` payload-gen indicator |
+| AI status pill | model + `` payload-gen indicator |
 
 ### Classification (auto-tagging)
 Every finding auto-tagged via `classify.go`: OWASP Top-10 2021 category, CWE,
