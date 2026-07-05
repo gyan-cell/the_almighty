@@ -1,0 +1,67 @@
+# ── Build output ──────────────────────────────────────────────────────────────
+/bin/
+*.exe
+almighty
+recon-engine
+/api
+/recon
+
+# ── Runtime database (SQLite + WAL journal) ────────────────────────────────────
+results.db
+results.db-shm
+results.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# ── Scan artifacts & output files ─────────────────────────────────────────────
+/artifacts/
+*.sarif
+/screenshots/
+*.json.out
+
+# ── Local environment & secrets ───────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.local
+config.local.yaml
+
+# ── External tool binaries (user-installed, not repo-managed) ─────────────────
+/tools/
+subfinder
+httpx
+nuclei
+katana
+ffuf
+gau
+
+# ── Test coverage output ───────────────────────────────────────────────────────
+coverage.out
+coverage.html
+
+# ── Editor & OS ───────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.code-workspace
+
+# ── Personal / non-project notes ──────────────────────────────────────────────
+interview-prep*.md
+notes*.md
+scratch*.md
+TODO.local.md
+
+# ── Temporary files ───────────────────────────────────────────────────────────
+*.tmp
+*.bak
+*.orig
+/tmp/

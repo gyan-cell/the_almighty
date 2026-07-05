@@ -1,0 +1,6 @@
+.git
+results.db
+*.db
+/out
+node_modules
+*.log

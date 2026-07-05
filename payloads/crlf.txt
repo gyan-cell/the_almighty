@@ -1,0 +1,3 @@
+%0d%0aSet-Cookie:injected=1
+%0aSet-Cookie:x=1
+\r\nX-Injected: 1

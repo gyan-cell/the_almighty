@@ -1,0 +1,46 @@
+# golangci-lint v1.64.x configuration.
+# Strict on correctness (staticcheck, govet, unused, ineffassign, gosimple).
+# errcheck keeps real error paths honest, but excludes the conventional
+# fire-and-forget I/O sinks where a returned error is not actionable.
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - misspell
+    - bodyclose
+
+linters-settings:
+  errcheck:
+    check-type-assertions: false
+    exclude-functions:
+      # Writing to an HTTP response / log buffer: nothing actionable on failure.
+      - (net/http.ResponseWriter).Write
+      - (*bufio.Writer).WriteString
+      # Setting socket deadlines on a probe connection.
+      - (net.Conn).SetDeadline
+      - (net.Conn).SetReadDeadline
+      - (net.Conn).SetWriteDeadline
+      # Deferred rollback after commit/return is a no-op on an already-closed tx.
+      - (*database/sql.Tx).Rollback
+      # Best-effort artifact/intermediate-file caching: a write failure here is
+      # non-fatal to the scan and is intentionally not surfaced.
+      - (the_almighty/internal/storage.Store).SaveArtifact
+      - the_almighty/internal/storage.SaveLines
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-rules:
+    # Test helpers writing canned responses / probing don't need these checks.
+    - path: _test\.go
+      linters:
+        - errcheck
+        - bodyclose

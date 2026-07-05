@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>THE_ALMIGHTY — Advanced Security Platform</title>
+<meta name="description" content="Professional web application security scanning and reconnaissance platform"/>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#030308;--sur:#080812;--sur2:#0d0d1f;--sur3:#12122b;--sur4:#171737;
+  --brd:rgba(255,255,255,0.05);--brd2:rgba(255,255,255,0.1);--brd3:rgba(255,255,255,0.16);
+  --v:#8b5cf6;--v2:#7c3aed;--v3:#6d28d9;--vl:rgba(139,92,246,0.15);
+  --c:#06b6d4;--c2:#0891b2;--cl:rgba(6,182,212,0.15);
+  --g:#10b981;--g2:#059669;--gl:rgba(16,185,129,0.15);
+  --a:#f59e0b;--a2:#d97706;--al:rgba(245,158,11,0.15);
+  --r:#f43f5e;--r2:#e11d48;--rl:rgba(244,63,94,0.18);
+  --r3:rgba(244,63,94,0.06);
+  --o:#f97316;--o2:#ea580c;--ol:rgba(249,115,22,0.15);
+  --p:#d946ef;--pl:rgba(217,70,239,0.15);
+  --txt:#f8fafc;--txt2:#cbd5e1;--txt3:#64748b;--txt4:#475569;
+  --fnt:'Inter',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',monospace;
+  --rad:12px;--rad2:16px;--rad3:8px;
+  --sh:0 12px 32px -4px rgba(0,0,0,0.6);
+  --sh2:0 20px 48px -8px rgba(0,0,0,0.8);
+  --glow:0 0 20px rgba(139,92,246,0.25);
+  --ease:all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ic{width:15px;height:15px;vertical-align:-3px;margin-right:5px}
+.ic-sm{width:12px;height:12px;vertical-align:-2px;}
+
+/* ── Reset ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--fnt);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ── Grid background ── */
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(139,92,246,0.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,92,246,0.015) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;z-index:0}
+
+/* ── Keyframes ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(6,182,212,0.4)}70%{box-shadow:0 0 0 8px rgba(6,182,212,0)}100%{box-shadow:0 0 0 0 rgba(6,182,212,0)}}
+@keyframes flow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 24px rgba(139,92,246,0.15)}50%{box-shadow:0 0 40px rgba(139,92,246,0.3)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 12px var(--v)}50%{box-shadow:0 0 24px rgba(139,92,246,0.5)}}
+
+/* ── App layout ── */
+.app{position:relative;z-index:1;display:grid;
+  grid-template-columns:260px 1fr 380px;
+  grid-template-rows:56px calc(100vh - 56px - 180px) 180px;
+  grid-template-areas:"hdr hdr hdr" "left center right" "left log log";
+  height:100vh}
+
+.view-container{animation:fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);display:flex;flex-direction:column;gap:14px}
+
+/* ══════════════════════════════════
+   HEADER
+══════════════════════════════════ */
+.hdr{grid-area:hdr;background:rgba(11,11,24,.95);border-bottom:1px solid var(--brd);
+  backdrop-filter:blur(20px);display:flex;align-items:center;gap:16px;padding:0 20px;
+  position:relative;z-index:50}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--v),transparent);opacity:.4}
+
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--v2),var(--v),var(--c));
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;
+  box-shadow:0 0 20px rgba(124,58,237,.4);letter-spacing:-1px;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(135deg,#e2d9f3,var(--v),var(--c));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:8px;color:var(--txt3);font-family:var(--mono);letter-spacing:2.5px;text-transform:uppercase;margin-top:-2px}
+
+.hdr-divider{width:1px;height:28px;background:var(--brd);flex-shrink:0}
+
+.hdr-stats{display:flex;gap:2px;margin-left:4px}
+.hdr-stat{display:flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:6px;cursor:default;transition:background .15s}
+.hdr-stat:hover{background:var(--sur2)}
+.hdr-stat-n{font-size:17px;font-weight:700;font-family:var(--mono);line-height:1.2}
+.hdr-stat-l{font-size:8px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+
+.hdr-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.status-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;
+  border:1px solid;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;
+  cursor:pointer;transition:all .2s;white-space:nowrap}
+.status-pill.online{border-color:var(--g);color:var(--g);background:rgba(34,197,94,.07)}
+.status-pill.offline{border-color:var(--txt3);color:var(--txt3);background:transparent}
+.status-pill.error{border-color:var(--r);color:var(--r);background:rgba(239,68,68,.07)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.status-dot.pulse{animation:pulse 1.5s ease-in-out infinite}
+
+/* ══════════════════════════════════
+   LEFT SIDEBAR
+══════════════════════════════════ */
+.left{grid-area:left;background:var(--sur);border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;overflow:hidden}
+
+.scan-panel{padding:14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.scan-panel-hdr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--txt3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+.field-wrap{margin-bottom:8px}
+.field-label{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-weight:600}
+
+input,select,textarea{width:100%;background:var(--sur2);border:1px solid var(--brd);border-radius:var(--rad3);
+  color:var(--txt);padding:8px 12px;font-family:var(--mono);font-size:11px;outline:none;
+  transition:var(--ease);resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(139,92,246,0.15), inset 0 0 8px rgba(139,92,246,0.05)}
+select option{background:var(--sur2)}
+input::placeholder{color:var(--txt3)}
+
+.run-btn{width:100%;background:linear-gradient(135deg,var(--v),var(--v2));
+  border:none;border-radius:var(--rad);color:#fff;font-family:var(--fnt);font-size:12px;
+  font-weight:700;letter-spacing:1px;padding:11px;cursor:pointer;text-transform:uppercase;
+  transition:var(--ease);position:relative;overflow:hidden;margin-top:4px}
+.run-btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);opacity:0;transition:opacity 0.2s}
+.run-btn:hover::before{opacity:1}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(139,92,246,0.4);border-color:rgba(255,255,255,0.1)}
+.run-btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+
+/* Advanced options accordion */
+.adv-accordion{border:1px solid var(--brd);border-radius:var(--rad3);overflow:hidden;margin-top:6px;transition:var(--ease)}
+.adv-accordion:hover{border-color:var(--brd2)}
+.adv-toggle{padding:8px 12px;cursor:pointer;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;color:var(--c);display:flex;align-items:center;
+  gap:6px;user-select:none;background:rgba(6,182,212,0.04);transition:var(--ease)}
+.adv-toggle:hover{background:rgba(6,182,212,0.08);color:var(--txt)}
+.adv-body{display:none;flex-direction:column;gap:8px;padding:12px;background:var(--sur2)}
+
+/* Pipeline opts */
+.pipe-opts{display:none;flex-direction:column;gap:6px;border:1px solid rgba(139,92,246,0.15);
+  border-radius:var(--rad3);padding:10px;background:rgba(139,92,246,0.02);margin-top:6px}
+.pipe-opts-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--v)}
+.check-label{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--txt2);cursor:pointer;transition:var(--ease)}
+.check-label:hover{color:var(--txt)}
+input[type=checkbox]{width:auto;accent-color:var(--v);cursor:pointer}
+
+/* Job list */
+.jobs-section{flex:1;overflow-y:auto;min-height:0}
+.jobs-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--txt3);padding:10px 14px 6px;position:sticky;top:0;background:var(--sur);z-index:1}
+.job-item{padding:10px 14px;cursor:pointer;border-left:3px solid transparent;
+  border-bottom:1px solid var(--brd);transition:all .15s;position:relative}
+.job-item:hover{background:var(--sur2);border-left-color:var(--brd2)}
+.job-item.sel{background:var(--sur2);border-left-color:var(--v);box-shadow:inset 0 0 20px rgba(124,58,237,.04)}
+.job-item:last-child{border-bottom:none}
+.job-target{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.job-meta{display:flex;align-items:center;gap:6px;margin-top:4px}
+.job-type{font-size:9px;color:var(--c);text-transform:uppercase;letter-spacing:.8px;font-family:var(--mono)}
+
+.badge{display:inline-flex;align-items:center;font-size:8px;padding:1px 7px;
+  border-radius:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.b-q{background:rgba(245,158,11,.12);color:var(--a)}
+.b-r{background:rgba(14,165,233,.1);color:var(--c);animation:pulse 1.4s ease-in-out infinite}
+.b-d{background:rgba(34,197,94,.1);color:var(--g)}
+.b-e{background:rgba(239,68,68,.1);color:var(--r)}
+
+/* ══════════════════════════════════
+   CENTER PANEL
+══════════════════════════════════ */
+.center{grid-area:center;overflow-y:auto;overflow-x:hidden;padding:18px 16px;
+  display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+
+/* Empty state */
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.empty-icon-wrap{width:72px;height:72px;border-radius:50%;border:2px solid var(--brd);
+  display:flex;align-items:center;justify-content:center;color:var(--txt3);
+  background:var(--sur);animation:glow 3s ease-in-out infinite}
+.empty-title{font-size:16px;font-weight:700;color:var(--txt2)}
+.empty-sub{font-size:11px;color:var(--txt3);text-align:center;max-width:300px;line-height:1.6}
+.empty-hint{font-size:10px;font-family:var(--mono);color:var(--txt3);
+  background:var(--sur);border:1px solid var(--brd);padding:6px 12px;border-radius:6px}
+
+/* Job header */
+.job-hdr{flex-shrink:0;animation:fadeIn .25s ease}
+.job-hdr-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.job-hdr-title{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--txt),var(--txt2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px}
+.job-hdr-meta{color:var(--txt3);font-size:10px;font-family:var(--mono);margin-top:3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Stats row */
+.stats-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stat-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad);
+  padding:12px 18px;min-width:90px;transition:var(--ease);cursor:default;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right, rgba(255,255,255,0.02), transparent);pointer-events:none}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:var(--brd2)}
+.stat-n{font-size:24px;font-weight:800;font-family:var(--mono);line-height:1}
+.stat-l{font-size:8px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+.stat-card.vuln{border-color:rgba(139,92,246,0.25);background:rgba(139,92,246,0.04)}
+.stat-card.vuln:hover{border-color:rgba(139,92,246,0.45);box-shadow:0 8px 30px rgba(139,92,246,0.12)}
+.stat-card.vuln .stat-n{color:var(--v)}
+.stat-card.obs{border-color:rgba(6,182,212,0.25);background:rgba(6,182,212,0.04)}
+.stat-card.obs:hover{border-color:rgba(6,182,212,0.45);box-shadow:0 8px 30px rgba(6,182,212,0.12)}
+.stat-card.obs .stat-n{color:var(--c)}
+.stat-card.ok{border-color:rgba(16,185,129,0.25);background:rgba(16,185,129,0.04)}
+.stat-card.ok:hover{border-color:rgba(16,185,129,0.45);box-shadow:0 8px 30px rgba(16,185,129,0.12)}
+.stat-card.ok .stat-n{color:var(--g)}
+.stat-card.crit{border-color:rgba(244,63,94,0.25);background:rgba(244,63,94,0.04)}
+.stat-card.crit:hover{border-color:rgba(244,63,94,0.45);box-shadow:0 8px 30px rgba(244,63,94,0.15)}
+.stat-card.crit .stat-n{color:var(--r)}
+
+/* Center tabs */
+.ctabs{display:flex;gap:3px;background:var(--sur);border:1px solid var(--brd);
+  border-radius:var(--rad2);padding:4px;flex-shrink:0;position:relative}
+.ctab{flex:1;padding:8px 16px;text-align:center;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;cursor:pointer;color:var(--txt3);
+  border-radius:var(--rad);transition:var(--ease);display:flex;align-items:center;justify-content:center;gap:6px}
+.ctab:hover{color:var(--txt2);background:var(--sur2)}
+.ctab.on{color:var(--txt);background:var(--sur2);box-shadow:var(--sh);border:1px solid rgba(255,255,255,0.03)}
+
+/* ── Pipeline ── */
+.pipeline{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad2);
+  padding:14px 18px;flex-shrink:0}
+.pipeline-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--txt3);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.pipeline-stages{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:4px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:70px}
+.stage-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--brd);background:var(--sur2);
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;
+  transition:var(--ease);position:relative}
+.stage-dot.done{border-color:var(--g);background:rgba(16,185,129,0.12);color:var(--g)}
+.stage-dot.running{border-color:var(--c);background:rgba(6,182,212,0.1);animation:pulse-ring 1.5s ease-in-out infinite}
+.stage-dot.pending{border-color:var(--brd);color:var(--txt3)}
+.stage-dot.fail{border-color:var(--r);background:rgba(244,63,94,0.12);color:var(--r)}
+.stage-label{font-size:7px;color:var(--txt3);text-align:center;white-space:nowrap;
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:0.5px;max-width:70px;margin-top:2px}
+.stage-connector{flex:1;height:2px;background:var(--brd);margin-bottom:18px;min-width:8px;transition:background 0.4s}
+.stage-connector.done{background:var(--g)}
+.stage-connector.running{background:linear-gradient(90deg,var(--g),var(--c))}
+
+/* ── Subdomain filter bar ── */
+.filter-bar{display:flex;justify-content:space-between;align-items:center;
+  background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad);padding:8px 14px;flex-shrink:0}
+
+/* ── Findings toolbar ── */
+.find-tools{position:sticky;top:-18px;z-index:5;background:rgba(8,8,18,0.92);border:1px solid var(--brd);
+  backdrop-filter:blur(12px);border-radius:var(--rad2);padding:12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.find-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.find-search{flex:1;min-width:160px;background:var(--sur2);border:1px solid var(--brd);
+  border-radius:var(--rad3);color:var(--txt);padding:8px 12px;font-family:var(--mono);font-size:11px;outline:none;transition:var(--ease)}
+.find-search:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(139,92,246,0.15)}
+.find-owasp{width:auto;min-width:150px}
+.sev-chip{font-size:9px;padding:4px 12px;border-radius:20px;border:1px solid var(--brd);
+  background:transparent;color:var(--txt3);cursor:pointer;font-family:var(--mono);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;transition:var(--ease)}
+.sev-chip:hover{border-color:var(--brd2);color:var(--txt2)}
+.sev-chip.on{opacity:1;border-color:currentColor;box-shadow:0 0 10px currentColor}
+.sev-chip.all.on{color:var(--txt)}
+.sev-chip.critical{color:var(--r)}.sev-chip.critical.on{background:var(--rl)}
+.sev-chip.high{color:var(--o)}.sev-chip.high.on{background:var(--ol)}
+.sev-chip.medium{color:var(--a)}.sev-chip.medium.on{background:var(--al)}
+.sev-chip.low{color:var(--g)}.sev-chip.low.on{background:var(--gl)}
+.sev-chip.info{color:var(--c)}.sev-chip.info.on{background:var(--cl)}
+.owasp-strip{display:flex;gap:5px;flex-wrap:wrap}
+.owasp-pill{font-size:8px;padding:3px 10px;border-radius:6px;background:var(--vl);color:#c4b5fd;
+  font-family:var(--mono);font-weight:700;letter-spacing:.3px;cursor:pointer;
+  border:1px solid transparent;transition:var(--ease)}
+.owasp-pill:hover{border-color:var(--v);background:rgba(139,92,246,0.25)}
+.owasp-pill.on{background:var(--v);color:#fff;box-shadow:0 0 10px rgba(139,92,246,0.3)}
+.find-meta{font-size:9px;color:var(--txt3);font-family:var(--mono);margin-left:auto;white-space:nowrap}
+
+/* ── Findings sections (Acunetix-style) ── */
+.mod-section{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad2);overflow:hidden;flex-shrink:0;animation:fadeIn .2s ease;transition:var(--ease)}
+.mod-section:hover{border-color:var(--brd2)}
+.mod-hdr{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;
+  user-select:none;background:var(--sur);transition:var(--ease);position:relative}
+.mod-hdr:hover{background:var(--sur2)}
+.mod-hdr-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.mod-hdr-stripe{width:4px;height:26px;border-radius:2px;flex-shrink:0}
+.mod-title{font-size:12px;font-weight:700;text-transform:capitalize;letter-spacing:.3px}
+.mod-count{margin-left:auto;background:var(--sur2);border:1px solid var(--brd);
+  border-radius:12px;font-size:9px;font-family:var(--mono);font-weight:700;
+  color:var(--txt2);padding:2px 10px}
+.mod-body{background:var(--bg)}
+.mod-body.collapsed{display:none}
+
+/* ── Severity pills ── */
+.pill{display:inline-flex;align-items:center;font-size:8px;padding:3px 8px;
+  border-radius:5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;transition:var(--ease)}
+.p-crit{background:var(--rl);color:#fca5a5;border:1px solid rgba(244,63,94,0.3);box-shadow:0 0 8px rgba(244,63,94,0.1)}
+.p-high{background:var(--ol);color:#fdba74;border:1px solid rgba(249,115,22,0.3);box-shadow:0 0 8px rgba(249,115,22,0.1)}
+.p-med{background:var(--al);color:#fde047;border:1px solid rgba(245,158,11,0.25);box-shadow:0 0 8px rgba(245,158,11,0.08)}
+.p-low{background:var(--gl);color:#a7f3d0;border:1px solid rgba(16,185,129,0.22);box-shadow:0 0 8px rgba(16,185,129,0.08)}
+.p-info{background:var(--cl);color:#cffafe;border:1px solid rgba(6,182,212,0.2);box-shadow:0 0 8px rgba(6,182,212,0.06)}
+.p-def{background:rgba(255,255,255,.05);color:var(--txt3);border:1px solid var(--brd)}
+
+/* Type pills */
+.t-subdomain{background:rgba(139,92,246,0.12);color:#c4b5fd;border:1px solid rgba(139,92,246,0.2)}
+.t-open_port{background:rgba(6,182,212,0.1);color:var(--c);border:1px solid rgba(6,182,212,0.18)}
+.t-http_service{background:rgba(16,185,129,0.08);color:var(--g);border:1px solid rgba(16,185,129,0.15)}
+.t-path_found{background:rgba(245,158,11,0.1);color:var(--a);border:1px solid rgba(245,158,11,0.18)}
+.t-endpoint,.t-katana_endpoint{background:rgba(6,182,212,0.07);color:#67e8f9;border:1px solid rgba(6,182,212,0.12)}
+.t-critical{background:var(--rl);color:#fca5a5;border:1px solid rgba(244,63,94,0.3)}
+.t-high{background:var(--ol);color:#fdba74;border:1px solid rgba(249,115,22,0.28)}
+.t-medium{background:var(--al);color:#fde047;border:1px solid rgba(245,158,11,0.22)}
+.t-low{background:var(--gl);color:#a7f3d0;border:1px solid rgba(16,185,129,0.2)}
+.t-info,.t-unknown{background:rgba(255,255,255,.04);color:var(--txt3);border:1px solid var(--brd)}
+.t-aws_access_key,.t-aws_secret_key,.t-stripe_live_key,.t-rsa_private_key,.t-github_token,.t-github_token_classic,
+.t-hardcoded_password,.t-db_connection_string,.t-generic_secret,.t-jwt{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.t-generic_api_key,.t-generic_token,.t-mantra_credential{background:rgba(245,158,11,.1);color:var(--a);border:1px solid rgba(245,158,11,.18)}
+.t-request_smuggling{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.t-waf_detected{background:rgba(34,197,94,.08);color:var(--g);border:1px solid rgba(34,197,94,.15)}
+.t-exploit_chain{background:rgba(124,58,237,.12);color:#c4b5fd;border:1px solid rgba(124,58,237,.2)}
+.t-attack_surface{background:rgba(14,165,233,.08);color:var(--c);border:1px solid rgba(14,165,233,.15)}
+
+/* ── Download bar ── */
+.dl-bar{display:flex;gap:5px;padding:8px 14px;background:rgba(124,58,237,.03);
+  border-top:1px solid var(--brd);align-items:center;flex-wrap:wrap}
+.dl-bar-label{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt3);margin-right:4px}
+.dl-btn{font-size:9px;padding:3px 10px;border-radius:5px;border:1px solid var(--brd);
+  background:rgba(255,255,255,.02);color:var(--txt2);font-family:var(--mono);font-weight:600;
+  cursor:pointer;transition:all .15s}
+.dl-btn:hover{background:var(--vl);border-color:var(--v);color:var(--txt);transform:translateY(-1px)}
+
+/* ── Status tabs for subdomain ── */
+.stabs{display:flex;gap:3px;padding:7px 10px;background:var(--sur2);border-bottom:1px solid var(--brd);flex-wrap:wrap}
+.stab{font-size:9px;padding:2px 10px;border-radius:20px;cursor:pointer;border:1px solid transparent;
+  font-weight:700;transition:all .12s;text-transform:uppercase;letter-spacing:.4px;opacity:.55}
+.stab:hover{opacity:.85}.stab.on{opacity:1;border-color:currentColor}
+.t-all{color:var(--txt)}.t-2xx{color:var(--g)}.t-3xx{color:var(--c)}.t-4xx{color:var(--a)}.t-5xx{color:var(--r)}.t-0xx{color:var(--txt3)}
+.tab-pane.hidden{display:none}
+
+/* ── Virtualized table (Acunetix-style) ── */
+.vt-scroll{max-height:440px;overflow:auto;background:var(--bg)}
+.vt-tbl{width:100%;table-layout:fixed;border-collapse:collapse}
+.vt-tbl thead th{position:sticky;top:0;z-index:1;text-align:left;padding:7px 12px;
+  font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);
+  background:var(--sur2);border-bottom:1px solid var(--brd);font-weight:700}
+.vt-tbl td{height:32px;padding:0 12px;border-bottom:1px solid var(--brd);font-size:11px;
+  font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.vt-tbl tr.vt-pad td{padding:0;border:0}
+.vt-tbl tr:hover td:not([colspan]){background:rgba(255,255,255,.018)}
+.vt-tbl tr{cursor:pointer;transition:background .1s}
+
+/* Acunetix-style row severity stripe */
+.vuln-row-crit td:first-child{border-left:3px solid var(--r)}
+.vuln-row-high td:first-child{border-left:3px solid var(--o)}
+.vuln-row-med td:first-child{border-left:3px solid var(--a)}
+.vuln-row-low td:first-child{border-left:3px solid var(--g)}
+.vuln-row-info td:first-child{border-left:3px solid var(--c)}
+
+/* ── Scan dashboard ── */
+.dash{display:grid;grid-template-columns:200px 1fr;gap:14px;background:var(--sur);
+  border:1px solid var(--brd);border-radius:var(--rad2);padding:16px;flex-shrink:0}
+.dash-donut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.dash-donut svg{transform:rotate(-90deg)}
+.dash-donut-center{position:relative;width:150px;height:150px}
+.dash-donut-lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dash-donut-n{font-size:28px;font-weight:800;font-family:var(--mono);line-height:1}
+.dash-donut-t{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt3);margin-top:3px}
+.dash-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dash-leg{display:flex;align-items:center;gap:4px;font-size:9px;font-family:var(--mono);color:var(--txt2)}
+.dash-leg i{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}
+.dash-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dash-sec-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--txt3);margin-bottom:6px}
+.owasp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.owasp-cell{border:1px solid var(--brd);border-radius:8px;padding:8px 10px;background:var(--sur2);transition:var(--ease)}
+.owasp-cell:hover{border-color:var(--brd2)}
+.owasp-cell.hit{border-color:var(--v);background:var(--vl);box-shadow:0 0 10px rgba(139,92,246,0.1)}
+.owasp-cell.hit.crit{border-color:var(--r);background:var(--rl);box-shadow:0 0 12px rgba(244,63,94,0.1)}
+.owasp-cat{font-size:10px;font-weight:700;font-family:var(--mono)}
+.owasp-cell .owasp-cat{color:var(--txt3)}
+.owasp-cell.hit .owasp-cat{color:var(--txt)}
+.owasp-desc{font-size:8px;color:var(--txt3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owasp-cnt{float:right;font-size:9px;font-family:var(--mono);font-weight:700}
+.dash-types{display:flex;flex-wrap:wrap;gap:5px}
+.dash-type{font-size:9px;font-family:var(--mono);padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.03);border:1px solid var(--brd);color:var(--txt2)}
+.dash-type b{color:var(--v);margin-left:4px}
+
+/* Architecture view */
+.arch-card{transition:var(--ease);border-radius:var(--rad)}
+.arch-card:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:var(--brd2)}
+.port-pill:hover{background:rgba(6,182,212,0.18)!important;border-color:var(--c)!important;box-shadow:0 0 8px rgba(6,182,212,0.15)}
+
+/* ══════════════════════════════════
+   RIGHT PANEL
+══════════════════════════════════ */
+.right{grid-area:right;background:var(--sur);border-left:1px solid var(--brd);
+  display:flex;flex-direction:column;overflow:hidden;position:relative}
+.right-tabs{display:flex;border-bottom:1px solid var(--brd);flex-shrink:0;overflow-x:auto;
+  background:var(--sur2)}
+.rtab{flex:1;padding:12px 10px;text-align:center;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;cursor:pointer;color:var(--txt3);
+  border-bottom:2px solid transparent;transition:var(--ease);white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:4px}
+.rtab.on{color:var(--v);border-bottom-color:var(--v);background:rgba(139,92,246,0.06);box-shadow:inset 0 -2px 0 var(--v)}
+
+.rpanel{flex:1;overflow-y:auto;padding:14px;display:none}
+.rpanel.on{display:block}
+
+/* Resizer */
+.resizer:hover,.resizer.dragging{background:var(--v)!important;box-shadow:0 0 10px var(--v)}
+
+/* Observations */
+.obs-sev-btn{font-size:8px;padding:3px 10px;border-radius:10px;border:1px solid var(--brd);
+  background:transparent;color:var(--txt3);cursor:pointer;font-family:var(--mono);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;transition:var(--ease)}
+.obs-sev-btn:hover{border-color:var(--brd2);color:var(--txt2)}
+.obs-sev-btn.on{border-color:currentColor;opacity:1}
+.obs-sev-btn.all.on{color:var(--txt)}
+.obs-sev-btn.critical.on{color:var(--r);border-color:var(--r);background:var(--rl);box-shadow:0 0 10px rgba(244,63,94,0.15)}
+.obs-sev-btn.high.on{color:var(--o);border-color:var(--o);background:var(--ol);box-shadow:0 0 10px rgba(249,115,22,0.15)}
+.obs-sev-btn.medium.on{color:var(--a);border-color:var(--a);background:var(--al);box-shadow:0 0 10px rgba(245,158,11,0.12)}
+.obs-sev-btn.low.on{color:var(--g);border-color:var(--g);background:var(--gl);box-shadow:0 0 10px rgba(16,185,129,0.12)}
+.obs-sev-btn.info.on{color:var(--c);border-color:var(--c);background:var(--cl);box-shadow:0 0 10px rgba(6,182,212,0.12)}
+
+.obs-card{background:var(--sur2);border:1px solid var(--brd);border-radius:var(--rad);
+  margin-bottom:8px;overflow:hidden;transition:var(--ease);animation:slideIn .2s ease;position:relative}
+.obs-card:hover{border-color:var(--brd2);box-shadow:var(--sh);transform:translateX(2px)}
+.obs-card.sev-critical{border-left:4px solid var(--r)}
+.obs-card.sev-high{border-left:4px solid var(--o)}
+.obs-card.sev-medium{border-left:4px solid var(--a)}
+.obs-card.sev-low{border-left:4px solid var(--g)}
+.obs-card.sev-info{border-left:4px solid var(--c)}
+.obs-hdr{padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:var(--ease)}
+.obs-hdr:hover{background:rgba(255,255,255,0.01)}
+.obs-hdr-row{display:flex;align-items:center;gap:6px}
+.obs-title{font-size:12px;font-weight:700;line-height:1.4;word-break:break-all}
+.obs-meta{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--txt3);font-family:var(--mono)}
+.conf-bar{height:4px;background:var(--brd);border-radius:2px;overflow:hidden;margin-top:4px}
+.conf-fill{height:100%;border-radius:2px;transition:width .4s ease}
+.obs-body{padding:12px 14px;border-top:1px solid var(--brd);display:none;font-size:11px;line-height:1.6;background:var(--sur)}
+.obs-card.open .obs-body{display:block}
+.obs-evid{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rad3);padding:8px 10px;
+  margin:6px 0;font-family:var(--mono);font-size:10px;color:var(--txt2);transition:var(--ease)}
+.obs-evid:hover{border-color:var(--brd2)}
+.obs-why{border-left:2px solid var(--v);padding:5px 10px;margin:6px 0;color:var(--txt2);font-size:10px;line-height:1.5;background:rgba(139,92,246,0.02)}
+.obs-test{background:rgba(0,0,0,.25);border:1px solid var(--brd2);border-radius:var(--rad3);
+  padding:8px 10px;font-family:var(--mono);font-size:10px;color:var(--c);margin:6px 0}
+.obs-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.obs-tag{background:rgba(255,255,255,.04);color:var(--txt3);padding:2px 8px;
+  border-radius:20px;font-size:8px;font-family:var(--mono)}
+.score-ring{display:flex;align-items:center;gap:3px;font-size:9px;font-family:var(--mono);color:var(--txt3)}
+.score-val{font-weight:700;color:var(--txt2)}
+
+/* AI Chat */
+.rpanel.chat-panel{display:none;flex-direction:column;flex:1;padding:0}
+.rpanel.chat-panel.on{display:flex}
+.ai-chat-history{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{padding:12px 14px;border-radius:12px;font-size:12px;max-width:90%;word-break:break-word;line-height:1.55;animation:fadeIn 0.2s ease}
+.chat-usr{background:linear-gradient(135deg,var(--v),var(--v2));color:#fff;
+  align-self:flex-end;border-bottom-right-radius:2px;font-family:var(--mono);
+  box-shadow:0 4px 16px rgba(139,92,246,0.25)}
+.chat-ai{background:var(--sur2);border:1px solid var(--brd);color:var(--txt);
+  align-self:flex-start;border-bottom-left-radius:2px}
+.ai-input-area{padding:12px;border-top:1px solid var(--brd);background:var(--sur);flex-shrink:0}
+.ai-ask-input{width:100%;background:var(--sur2);border:1px solid var(--brd);border-radius:var(--rad3);
+  color:var(--txt);padding:8px 12px;font-family:var(--mono);font-size:11px;outline:none;
+  resize:none;min-height:50px;transition:var(--ease)}
+.ai-ask-input:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(6,182,212,0.15)}
+.ai-btn-row{display:flex;gap:8px;margin-top:8px}
+.ai-send-btn,.ai-poc-btn{flex:1;font-size:10px;font-weight:800;text-transform:uppercase;
+  letter-spacing:1px;padding:10px;border-radius:var(--rad3);cursor:pointer;border:none;
+  transition:var(--ease);font-family:var(--fnt);color:#fff}
+.ai-send-btn{background:linear-gradient(135deg,var(--c),var(--c2))}
+.ai-send-btn:hover{box-shadow:0 4px 16px rgba(6,182,212,0.3)}
+.ai-poc-btn{background:linear-gradient(135deg,var(--v),var(--v2))}
+.ai-poc-btn:hover{box-shadow:0 4px 16px rgba(139,92,246,0.3)}
+.ai-send-btn:hover,.ai-poc-btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ai-clear-btn{background:none;border:1px solid var(--brd);color:var(--txt3);font-size:9px;
+  padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--mono)}
+.ai-clear-btn:hover{color:var(--txt2);border-color:var(--txt3);background:rgba(255,255,255,.02)}
+.ai-row2{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:6px;flex-wrap:wrap}
+
+/* Acunetix panel */
+.acx-panel{padding:12px;overflow-y:auto;flex:1}
+.acx-section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);margin-bottom:7px}
+.acx-field-group{display:flex;flex-direction:column;gap:7px;background:var(--sur2);
+  border:1px solid var(--brd);border-radius:var(--rad);padding:12px;margin-bottom:12px}
+.acx-connect-btn{background:linear-gradient(135deg,var(--v2),var(--v));color:#fff;
+  border:none;padding:8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;
+  width:100%;transition:all .2s}
+.acx-connect-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* Action row */
+.action-row{display:flex;gap:5px;padding:10px 12px;border-top:1px solid var(--brd);flex-shrink:0;flex-wrap:wrap}
+.act-btn{padding:5px 10px;border-radius:5px;border:1px solid var(--brd);background:none;
+  color:var(--txt3);font-family:var(--fnt);font-size:9px;font-weight:700;cursor:pointer;
+  transition:all .15s;text-transform:uppercase;letter-spacing:.5px}
+.act-btn:hover{background:var(--sur2);color:var(--txt);border-color:var(--brd2)}
+.act-btn.primary{border-color:var(--v);color:var(--v)}
+.act-btn.primary:hover{background:var(--vl)}
+.act-btn.danger{border-color:var(--r);color:var(--r)}
+.act-btn.danger:hover{background:var(--rl)}
+
+/* JS file tree */
+.code-viewer{background:#07071a;border:1px solid var(--brd);border-radius:8px;overflow:auto;
+  max-height:60vh;font-family:var(--mono);font-size:11px;line-height:1.6}
+.code-line{display:flex;padding:0 10px}
+.code-line:hover{background:rgba(255,255,255,.018)}
+.code-line.highlighted{background:rgba(239,68,68,.1);border-left:3px solid var(--r)}
+.code-ln{color:var(--txt3);width:48px;text-align:right;padding-right:12px;user-select:none;flex-shrink:0;font-size:10px}
+.code-content{color:var(--txt);white-space:pre;flex:1;overflow-x:auto}
+.js-file-tree{max-height:200px;overflow-y:auto;border:1px solid var(--brd);border-radius:8px;margin-bottom:10px}
+.js-file-item{padding:6px 10px;cursor:pointer;font-size:10px;font-family:var(--mono);
+  color:var(--txt2);border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:6px;transition:all .12s}
+.js-file-item:hover{background:var(--sur2);color:var(--txt)}
+.js-file-item.sel{background:var(--vl);border-left:2px solid var(--v);color:var(--v)}
+.ep-table{width:100%;font-size:10px}
+.ep-table td{padding:5px 8px;border-bottom:1px solid var(--brd);font-family:var(--mono)}
+.ep-table th{text-align:left;padding:5px 8px;font-size:8px;text-transform:uppercase;
+  letter-spacing:1px;color:var(--txt3);background:var(--sur2);border-bottom:1px solid var(--brd)}
+.ep-badge{font-size:7px;padding:1px 6px;border-radius:10px;font-weight:700}
+.ep-api{background:rgba(14,165,233,.1);color:var(--c)}.ep-ext{background:var(--vl);color:var(--v)}
+.ep-dev{background:var(--rl);color:var(--r)}.ep-stg{background:var(--al);color:var(--a)}
+
+/* ══════════════════════════════════
+   LOG PANEL
+══════════════════════════════════ */
+.log{grid-area:log;background:var(--sur);border-top:1px solid var(--brd);
+  display:flex;flex-direction:column;overflow:hidden}
+.log-hdr{display:flex;align-items:center;gap:8px;padding:7px 14px;
+  border-bottom:1px solid var(--brd);flex-shrink:0}
+.log-dot{width:7px;height:7px;border-radius:50%;background:var(--txt3);transition:background .3s;flex-shrink:0}
+.log-dot.live{background:var(--g);animation:pulse 1.3s ease-in-out infinite}
+.log-dot.err{background:var(--r)}
+.log-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txt3)}
+.log-status-wrap{margin-left:auto;display:flex;align-items:center;gap:8px}
+.log-badge{font-size:8px;font-family:var(--mono);color:var(--txt3)}
+.log-actions{display:flex;gap:4px}
+.log-btn{background:none;border:1px solid var(--brd);border-radius:4px;color:var(--txt3);
+  font-family:var(--mono);font-size:9px;padding:2px 8px;cursor:pointer;transition:all .12s}
+.log-btn:hover{color:var(--txt2);border-color:var(--txt3)}
+.log-filters{padding:5px 10px;border-bottom:1px solid var(--brd);background:var(--bg);
+  flex-shrink:0;display:flex;gap:4px;flex-wrap:wrap}
+.fp{font-size:8px;padding:1px 8px;border-radius:10px;border:1px solid transparent;
+  cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.4px;opacity:.45;transition:opacity .12s}
+.fp:hover,.fp.on{opacity:1;border-color:currentColor}
+.fp-all{color:var(--txt)}.fp-job{color:var(--c)}.fp-infra{color:var(--c)}.fp-found{color:var(--g)}
+.fp-vuln{color:var(--r)}.fp-jsfinding{color:var(--a)}.fp-module{color:var(--v)}
+.fp-scanner{color:#a855f7}.fp-error{color:var(--r)}.fp-info{color:var(--txt2)}
+.log-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;font-size:10px;padding:2px 0;font-family:var(--mono)}
+.ll{display:flex;gap:8px;padding:2px 12px;border-left:2px solid transparent;line-height:1.5}
+.ll:hover{background:rgba(255,255,255,.012)}
+.lt{color:var(--txt3);white-space:nowrap;font-size:9px;flex-shrink:0}
+.lv{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.lv-job{background:var(--c)}.lv-infra{background:var(--c)}.lv-found{background:var(--g)}
+.lv-vuln{background:var(--r)}.lv-jsfinding{background:var(--a)}.lv-module{background:var(--v)}
+.lv-scanner{background:#a855f7}.lv-error{background:var(--r)}.lv-info{background:var(--txt3)}
+.lm{color:var(--txt);flex:1;word-break:break-word}
+
+/* ══════════════════════════════════
+   FINDING DETAIL MODAL
+══════════════════════════════════ */
+.fmodal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center}
+.fmodal.on{display:flex}
+.fmodal-box{width:min(660px,94vw);max-height:86vh;overflow-y:auto;background:var(--sur);
+  border:1px solid var(--brd2);border-radius:var(--rad2);box-shadow:var(--sh2);animation:fadeIn .2s ease}
+.fmodal-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;
+  border-bottom:1px solid var(--brd);position:sticky;top:0;background:var(--sur);z-index:1}
+.fmodal-type{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.fmodal-x{margin-left:auto;background:none;border:1px solid var(--brd);color:var(--txt3);
+  width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;transition:all .15s}
+.fmodal-x:hover{color:var(--txt);border-color:var(--txt3)}
+.fmodal-body{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.fmodal-tags{display:flex;flex-wrap:wrap;gap:5px}
+.fmodal-tag{font-size:9px;font-family:var(--mono);font-weight:700;padding:2px 8px;
+  border-radius:5px;background:var(--sur2);border:1px solid var(--brd);color:var(--txt2)}
+.fmodal-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;font-size:11px}
+.fmodal-k{color:var(--txt3);font-family:var(--mono);text-transform:uppercase;font-size:9px;letter-spacing:.6px;padding-top:2px}
+.fmodal-v{color:var(--txt);font-family:var(--mono);word-break:break-all;white-space:pre-wrap}
+.fmodal-evi{background:var(--bg);border:1px solid var(--brd);border-radius:7px;padding:9px 11px;
+  font-family:var(--mono);font-size:10px;color:var(--c);word-break:break-all;white-space:pre-wrap}
+.fmodal-acts{display:flex;gap:7px;padding:0 18px 14px;flex-wrap:wrap}
+.fmodal-btn{font-size:10px;font-weight:700;padding:6px 13px;border-radius:6px;
+  border:1px solid var(--brd);background:var(--sur2);color:var(--txt2);cursor:pointer;transition:all .15s}
+.fmodal-btn:hover{color:var(--txt);border-color:var(--v)}
+.fmodal-btn.ai{border-color:var(--v);color:var(--v)}
+.fmodal-http{padding:0 18px;display:flex;flex-direction:column;gap:8px}
+.fhttp-pane{border:1px solid var(--brd);border-radius:7px;overflow:hidden}
+.fhttp-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);
+  padding:5px 10px;background:var(--sur2);border-bottom:1px solid var(--brd);display:flex;justify-content:space-between}
+.fhttp-pre{margin:0;padding:10px;font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--txt2);
+  white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;background:var(--bg)}
+.fhttp-req .fhttp-lbl{color:var(--c)}
+.fhttp-res .fhttp-lbl{color:var(--g)}
+
+/* Acunetix modal */
+.acu-modal-box{width:min(460px,92vw)}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--txt3)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ HEADER ══ -->
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-mark">⚔</div>
+    <div>
+      <div class="logo-text">THE_ALMIGHTY</div>
+      <div class="logo-sub">Security Platform v2</div>
+    </div>
+  </div>
+
+  <div class="hdr-divider"></div>
+
+  <div class="hdr-stats">
+    <div class="hdr-stat"><span class="hdr-stat-n" id="gs-findings" style="color:var(--v)">0</span><span class="hdr-stat-l">Findings</span></div>
+    <div class="hdr-stat"><span class="hdr-stat-n" id="gs-obs" style="color:var(--c)">0</span><span class="hdr-stat-l">Intel</span></div>
+    <div class="hdr-stat"><span class="hdr-stat-n" id="gs-crit" style="color:var(--r)">0</span><span class="hdr-stat-l">Critical</span></div>
+    <div class="hdr-stat"><span class="hdr-stat-n" id="gs-high" style="color:var(--o)">0</span><span class="hdr-stat-l">High</span></div>
+    <div class="hdr-stat"><span class="hdr-stat-n" id="gs-jobs" style="color:var(--g)">0</span><span class="hdr-stat-l">Jobs</span></div>
+  </div>
+
+  <div class="hdr-right">
+    <div class="status-pill offline" id="ai-pill" onclick="checkAI()" title="AI Status">
+      <span class="status-dot" id="ai-dot"></span>
+      <span id="ai-pill-txt">AI • Checking…</span>
+    </div>
+    <div class="status-pill offline" id="acu-pill" onclick="openAcunetixCfg()" title="Configure Acunetix">
+      <span class="status-dot" id="acu-dot"></span>
+      <span id="acu-pill-txt">Acunetix • Off</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══ ACUNETIX CONFIG MODAL ══ -->
+<div class="fmodal" id="acu-modal" onclick="if(event.target===this)closeAcunetixCfg()">
+  <div class="fmodal-box acu-modal-box">
+    <div class="fmodal-hdr">
+      <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--v)"></i>
+      <span class="fmodal-type">Acunetix Configuration</span>
+      <button class="fmodal-x" onclick="closeAcunetixCfg()">&times;</button>
+    </div>
+    <div class="fmodal-body">
+      <div class="field-wrap">
+        <div class="field-label">Acunetix Base URL</div>
+        <input id="acu-url" type="text" placeholder="https://127.0.0.1:3443"/>
+      </div>
+      <div class="field-wrap">
+        <div class="field-label">API Key</div>
+        <input id="acu-key" type="password" placeholder="••••••••••••"/>
+      </div>
+      <div id="acu-msg" style="font-size:10px;font-family:var(--mono);color:var(--txt3);min-height:14px"></div>
+    </div>
+    <div class="fmodal-acts">
+      <button class="fmodal-btn ai" onclick="saveAcunetix(this)">Save &amp; Test</button>
+      <button class="fmodal-btn" onclick="closeAcunetixCfg()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEFT SIDEBAR ══ -->
+<aside class="left">
+  <div class="scan-panel">
+    <div class="scan-panel-hdr">
+      <i data-lucide="crosshair" style="width:11px;height:11px"></i>
+      New Scan
+    </div>
+
+    <div class="field-wrap">
+      <div class="field-label">Target</div>
+      <input id="inp-target" type="text" placeholder="example.com" autocomplete="off"/>
+    </div>
+
+    <div class="field-wrap">
+      <div class="field-label">Scan Type</div>
+      <select id="inp-type">
+        <optgroup label="Full Pipelines">
+          <option value="bounty_subs">Bounty Pipeline (With Subdomains)</option>
+          <option value="bounty">Bounty Pipeline (No Subdomains)</option>
+          <option value="full">Full Recon</option>
+          <option value="recon_pipeline" style="color:#a78bfa;font-weight:700">Recon Pipeline (New)</option>
+        </optgroup>
+        <optgroup label="Reconnaissance">
+          <option value="subdomain">Subdomain Enum</option>
+          <option value="whois">WHOIS Lookup</option>
+          <option value="dnsrecon">DNS Deep Recon</option>
+          <option value="portscan">Port Scan</option>
+          <option value="httpprobe">HTTP Probe</option>
+          <option value="headers">Security Headers</option>
+          <option value="robotsitemap">Robots &amp; Sitemap</option>
+          <option value="backupcheck">Backup Checker</option>
+          <option value="dorking">Google &amp; Github Dorking</option>
+        </optgroup>
+        <optgroup label="Active Scanning">
+          <option value="fuzz">Directory Fuzz</option>
+          <option value="apidiscovery">API Discovery</option>
+          <option value="jsanalyze">JS Deep Analysis</option>
+          <option value="vuln">Nuclei Scan</option>
+          <option value="webvuln">Web Vuln Scan</option>
+          <option value="sast">SAST (Source Code)</option>
+          <option value="acunetix">Acunetix Scan</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Pipeline options -->
+    <div id="pipeline-opts" class="pipe-opts">
+      <div class="pipe-opts-title">Pipeline Options</div>
+      <label class="check-label"><input type="checkbox" id="pipe-ai" checked> Enable AI analysis</label>
+      <label class="check-label"><input type="checkbox" id="pipe-passive" checked> Passive recon</label>
+      <label class="check-label"><input type="checkbox" id="pipe-active" checked> Active recon</label>
+      <div class="field-wrap">
+        <div class="field-label">Source dir (SAST)</div>
+        <input id="pipe-sast-dir" type="text" placeholder="/path/to/src"/>
+      </div>
+      <div class="field-wrap">
+        <div class="field-label">Shodan API key</div>
+        <input id="pipe-shodan" type="password" placeholder="optional"/>
+      </div>
+      <div class="field-wrap">
+        <div class="field-label">GitHub token</div>
+        <input id="pipe-github" type="password" placeholder="ghp_••••••"/>
+      </div>
+    </div>
+
+    <!-- Advanced: Auth + Payloads -->
+    <div class="adv-accordion">
+      <div class="adv-toggle" onclick="toggleAdv()">
+        <i data-lucide="key-round" style="width:11px;height:11px"></i>
+        Auth &amp; Payloads
+        <i data-lucide="chevron-down" id="adv-chevron" style="width:10px;height:10px;margin-left:auto;transition:transform .2s"></i>
+      </div>
+      <div id="adv-opts" class="adv-body">
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--txt3);text-transform:uppercase">Auth</div>
+        <input id="adv-auth-cookie" type="text" placeholder="Cookie: session=abc123…"/>
+        <input id="adv-auth-bearer" type="password" placeholder="Bearer token"/>
+        <input id="adv-auth-header" type="text" placeholder="Custom header — Name: value"/>
+        <div style="font-size:8px;color:var(--txt3);font-family:var(--mono)">— form login —</div>
+        <input id="adv-login-url" type="text" placeholder="Login URL (POST)"/>
+        <div style="display:flex;gap:5px">
+          <input id="adv-login-user" type="text" placeholder="username"/>
+          <input id="adv-login-pass" type="password" placeholder="password"/>
+        </div>
+        <div style="display:flex;gap:5px">
+          <input id="adv-login-user-field" type="text" placeholder="user field"/>
+          <input id="adv-login-pass-field" type="text" placeholder="pass field"/>
+        </div>
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--txt3);text-transform:uppercase;margin-top:4px">Payload Libraries</div>
+        <div id="adv-payload-sets" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+        <textarea id="adv-custom-payloads" rows="3" placeholder="Custom payloads — one per line" style="font-size:10px;font-family:var(--mono)"></textarea>
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--txt3);text-transform:uppercase">Encodings</div>
+        <div id="adv-payload-encs" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--txt3);text-transform:uppercase;margin-top:4px">Scope &amp; Rate</div>
+        <div style="display:flex;gap:5px">
+          <input id="adv-rate-rps" type="text" placeholder="req/s"/>
+          <input id="adv-max-conc" type="text" placeholder="concurrency"/>
+        </div>
+        <input id="adv-scope-hosts" type="text" placeholder="extra in-scope hosts (comma-sep)"/>
+        <label class="check-label"><input type="checkbox" id="adv-no-scope" style="accent-color:var(--r)"> Disable scope guard</label>
+      </div>
+    </div>
+
+    <button class="run-btn" id="run-btn" onclick="submitJob()">
+      <i data-lucide="play" style="width:12px;height:12px;vertical-align:-2px;margin-right:6px"></i>
+      Launch Scan
+    </button>
+  </div>
+
+  <div class="jobs-section">
+    <div class="jobs-title">Active Jobs</div>
+    <div id="job-list"></div>
+  </div>
+</aside>
+
+<!-- ══ CENTER ══ -->
+<main class="center" id="center">
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon-wrap">
+      <i data-lucide="shield-alert" style="width:32px;height:32px"></i>
+    </div>
+    <div class="empty-title">No Target Selected</div>
+    <div class="empty-sub">Enter a target domain and launch a scan, or select an existing job from the sidebar to view results.</div>
+    <div class="empty-hint">⚡ Select scan type → Enter target → Launch Scan</div>
+  </div>
+
+  <div id="job-detail" style="display:none;flex:1;display:flex;flex-direction:column;gap:14px">
+    <div class="job-hdr">
+      <div class="job-hdr-row">
+        <div class="job-hdr-title" id="jd-title"></div>
+        <span id="jd-status-badge"></span>
+      </div>
+      <div class="job-hdr-meta">
+        <span id="jd-meta"></span>
+      </div>
+      <div class="stats-row" id="jd-stats"></div>
+    </div>
+
+    <!-- Center tabs -->
+    <div class="ctabs">
+      <div class="ctab on" id="ctab-dashboard" onclick="switchCenterTab('dashboard')">
+        <i data-lucide="layout-dashboard" style="width:13px;height:13px"></i> Dashboard &amp; Findings
+      </div>
+      <div class="ctab" id="ctab-architecture" onclick="switchCenterTab('architecture')">
+        <i data-lucide="network" style="width:13px;height:13px"></i> Attack Surface
+      </div>
+      <div class="ctab" id="ctab-graph" onclick="switchCenterTab('graph')">
+        <i data-lucide="share-2" style="width:13px;height:13px"></i> Attack Graph
+      </div>
+      <div class="ctab" id="ctab-monitors" onclick="switchCenterTab('monitors')">
+        <i data-lucide="clock" style="width:13px;height:13px"></i> Monitors
+      </div>
+    </div>
+
+    <!-- Dashboard view -->
+    <div id="dashboard-view" class="view-container" style="display:flex">
+      <div id="scan-dashboard"></div>
+      <div class="pipeline" id="pipeline-wrap">
+        <div class="pipeline-title">
+          <i data-lucide="git-branch" style="width:11px;height:11px"></i>
+          Scan Phases
+        </div>
+        <div class="pipeline-stages" id="pipeline-stages"></div>
+      </div>
+      <div class="filter-bar">
+        <div class="field-label" style="margin:0">Filter by Target</div>
+        <select id="subdomain-filter" onchange="applySubdomainFilter()" style="width:260px;padding:5px 9px"></select>
+      </div>
+      <div class="find-tools" id="find-tools" style="display:none">
+        <div class="find-row">
+          <input class="find-search" id="find-search" type="text" placeholder="Search findings — type, value, param, evidence…" oninput="onFindSearch(this.value)"/>
+          <select class="find-owasp" id="find-owasp" onchange="setFindOwasp(this.value)"><option value="all">All OWASP</option></select>
+          <span class="find-meta" id="find-meta"></span>
+        </div>
+        <div class="find-row" id="find-sev">
+          <span class="sev-chip all on" data-sev="all" onclick="setFindSev('all')">ALL</span>
+          <span class="sev-chip critical" data-sev="critical" onclick="setFindSev('critical')">CRIT</span>
+          <span class="sev-chip high" data-sev="high" onclick="setFindSev('high')">HIGH</span>
+          <span class="sev-chip medium" data-sev="medium" onclick="setFindSev('medium')">MED</span>
+          <span class="sev-chip low" data-sev="low" onclick="setFindSev('low')">LOW</span>
+          <span class="sev-chip info" data-sev="info" onclick="setFindSev('info')">INFO</span>
+        </div>
+        <div class="owasp-strip" id="find-owasp-strip"></div>
+      </div>
+      <div id="findings-sections" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <!-- Architecture view -->
+    <div id="architecture-view" class="view-container" style="display:none"></div>
+
+    <!-- Attack Graph view -->
+    <div id="graph-view" class="view-container" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--txt)">Persistent Attack Surface Graph</div>
+          <div style="font-size:10px;color:var(--txt3);margin-top:2px">Cross-scan memory — tracks every endpoint historically. New nodes pulse red.</div>
+        </div>
+        <button onclick="loadAttackGraph()" style="padding:6px 14px;border-radius:7px;background:var(--v);color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer">Refresh</button>
+      </div>
+      <div id="graph-stats" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+      <div id="graph-container" style="position:relative;background:var(--sur);border:1px solid var(--brd);border-radius:12px;overflow:hidden;min-height:420px">
+        <svg id="graph-svg" width="100%" height="420" style="display:block"></svg>
+        <div id="graph-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:12px">Select a job with scan data to view the attack graph</div>
+      </div>
+      <div id="graph-node-detail" style="display:none;background:var(--sur2);border:1px solid var(--brd);border-radius:10px;padding:14px"></div>
+    </div>
+
+    <!-- Monitors view -->
+    <div id="monitors-view" class="view-container" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--txt)">Continuous Monitoring</div>
+          <div style="font-size:10px;color:var(--txt3);margin-top:2px">Schedule recurring scans — new endpoints and auth changes trigger alerts automatically.</div>
+        </div>
+        <button onclick="showAddMonitor()" style="padding:6px 14px;border-radius:7px;background:var(--v);color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer">+ Add Monitor</button>
+      </div>
+      <!-- Add monitor form (hidden by default) -->
+      <div id="add-monitor-form" style="display:none;background:var(--sur2);border:1px solid var(--brd2);border-radius:10px;padding:14px;gap:10px;flex-direction:column">
+        <div style="font-size:11px;font-weight:700;color:var(--txt)">New Monitor</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:140px">
+            <div style="font-size:9px;color:var(--txt3);margin-bottom:4px">TARGET DOMAIN</div>
+            <input id="mon-target" type="text" placeholder="example.com" style="width:100%;padding:7px 10px;border-radius:7px;background:var(--sur3);border:1px solid var(--brd2);color:var(--txt);font-size:11px"/>
+          </div>
+          <div style="min-width:120px">
+            <div style="font-size:9px;color:var(--txt3);margin-bottom:4px">SCAN TYPE</div>
+            <select id="mon-type" style="width:100%;padding:7px 10px;border-radius:7px;background:var(--sur3);border:1px solid var(--brd2);color:var(--txt);font-size:11px">
+              <option value="bounty_subs">Bounty (Subs)</option>
+              <option value="bounty">Bounty</option>
+              <option value="vapt">VAPT</option>
+            </select>
+          </div>
+          <div style="min-width:110px">
+            <div style="font-size:9px;color:var(--txt3);margin-bottom:4px">INTERVAL (HOURS)</div>
+            <input id="mon-interval" type="number" value="24" min="1" style="width:100%;padding:7px 10px;border-radius:7px;background:var(--sur3);border:1px solid var(--brd2);color:var(--txt);font-size:11px"/>
+          </div>
+          <button onclick="createMonitor()" style="padding:7px 16px;border-radius:7px;background:var(--g);color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">Create</button>
+          <button onclick="document.getElementById('add-monitor-form').style.display='none'" style="padding:7px 12px;border-radius:7px;background:transparent;color:var(--txt3);border:1px solid var(--brd);font-size:11px;cursor:pointer">Cancel</button>
+        </div>
+      </div>
+      <div id="monitors-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ══ RIGHT PANEL ══ -->
+<aside class="right" style="position:relative">
+  <div id="right-resizer" class="resizer" style="position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;background:transparent;transition:all 0.2s;z-index:99"></div>
+  <div class="right-tabs">
+    <div class="rtab on" id="rtab-obs" onclick="switchRTab('obs')"><i data-lucide="microscope" style="width:11px;height:11px"></i>Intel</div>
+    <div class="rtab" id="rtab-overall" onclick="switchRTab('overall')"><i data-lucide="pie-chart" style="width:11px;height:11px"></i>Analysis</div>
+    <div class="rtab" id="rtab-ep" onclick="switchRTab('ep')"><i data-lucide="link" style="width:11px;height:11px"></i>Endpoints</div>
+    <div class="rtab" id="rtab-js" onclick="switchRTab('js')"><i data-lucide="file-code-2" style="width:11px;height:11px"></i>JS</div>
+    <div class="rtab" id="rtab-ai" onclick="switchRTab('ai')"><i data-lucide="bot" style="width:11px;height:11px"></i>AI Ask</div>
+    <div class="rtab" id="rtab-acunetix" onclick="switchRTab('acunetix')"><i data-lucide="shield-check" style="width:11px;height:11px"></i>Acunetix</div>
+  </div>
+
+  <!-- Intel panel -->
+  <div class="rpanel on" id="rpanel-obs" style="display:flex;flex-direction:column;padding:0">
+    <div id="obs-sev-bar" style="display:flex;gap:4px;padding:7px 10px;background:var(--sur2);border-bottom:1px solid var(--brd);flex-shrink:0;flex-wrap:wrap"></div>
+    <div style="flex:1;overflow-y:auto;padding:10px">
+      <div id="obs-empty" style="color:var(--txt3);font-size:11px;text-align:center;padding:40px 10px">
+        <div style="font-size:28px;margin-bottom:8px;opacity:.4"><i data-lucide="microscope" style="width:32px;height:32px"></i></div>
+        Select a job to see intel observations
+      </div>
+      <div id="obs-list"></div>
+    </div>
+  </div>
+
+  <!-- Analysis panel -->
+  <div class="rpanel" id="rpanel-overall">
+    <div style="padding:4px 0 10px 0;flex:1;overflow-y:auto" id="overall-content">
+      <div style="color:var(--txt3);font-size:11px;text-align:center;padding:40px 10px">Select a job to load AI analysis</div>
+    </div>
+  </div>
+
+  <!-- Endpoints panel -->
+  <div class="rpanel" id="rpanel-ep">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);margin-bottom:8px;display:flex;align-items:center;gap:5px">
+      <i data-lucide="link" style="width:11px;height:11px"></i> API Endpoints from JS
+    </div>
+    <input type="text" id="ep-search" placeholder="Filter endpoints…" oninput="filterEndpoints()" style="margin-bottom:8px">
+    <div id="ep-list" style="overflow-y:auto;max-height:calc(100vh - 250px)"></div>
+  </div>
+
+  <!-- JS panel -->
+  <div class="rpanel" id="rpanel-js">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);margin-bottom:8px;display:flex;align-items:center;gap:5px">
+      <i data-lucide="file-code-2" style="width:11px;height:11px"></i> JS Source Review
+    </div>
+    <div id="js-file-tree" class="js-file-tree"></div>
+    <div id="js-findings-summary" style="margin-bottom:8px"></div>
+    <div id="js-code-viewer"></div>
+  </div>
+
+  <!-- AI Ask panel -->
+  <div class="rpanel chat-panel" id="rpanel-ai">
+    <div class="ai-chat-history" id="ai-chat-history">
+      <div style="color:var(--txt3);font-size:11px;text-align:center;padding:30px 10px;line-height:1.7">
+        <div style="font-size:24px;margin-bottom:8px">🧠</div>
+        <strong style="color:var(--txt2)">Intelligence RAG Ready</strong><br/>
+        Ask about logic flaws, attack chains,<br/>or request a PoC for any finding.
+      </div>
+    </div>
+    <div class="ai-input-area">
+      <textarea id="ai-ask-input" rows="2" class="ai-ask-input" placeholder="e.g., Which endpoints are vulnerable to IDOR?"></textarea>
+      <div class="ai-btn-row">
+        <button class="ai-send-btn" id="ai-ask-btn" onclick="askAI()">Ask AI</button>
+        <button class="ai-poc-btn" onclick="autoPoC()">PoC Report</button>
+      </div>
+      <div class="ai-row2">
+        <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--c);font-weight:700;cursor:pointer;font-family:var(--mono)">
+          <input type="checkbox" id="use-web-chk" style="width:12px;height:12px;accent-color:var(--v);cursor:pointer">
+          Web Search
+        </label>
+        <select id="ai-model-sel" style="width:auto;flex:1;min-width:100px;font-size:10px;padding:4px 6px" onchange="changeAIModel(this.value)">
+          <option value="">auto-detect</option>
+        </select>
+        <button class="ai-clear-btn" onclick="document.getElementById('ai-chat-history').innerHTML=''">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acunetix panel -->
+  <div class="rpanel" id="rpanel-acunetix">
+    <div class="acx-panel">
+      <div id="acunetix-status-bar" style="margin-bottom:12px"></div>
+      <div class="acx-section-title">Configure Acunetix</div>
+      <div class="acx-field-group">
+        <div class="field-wrap">
+          <div class="field-label">Base URL</div>
+          <input id="acx-url" type="text" placeholder="https://localhost:3443"/>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label">API Key</div>
+          <input id="acx-key" type="password" placeholder="••••••••••••••••"/>
+        </div>
+        <button onclick="configureAcunetix()" class="acx-connect-btn">Connect Acunetix</button>
+      </div>
+      <div class="acx-section-title">Scan Status</div>
+      <div id="acunetix-scan-area" style="color:var(--txt3);font-size:11px">Connect Acunetix above, then run via the <em>acunetix</em> scan type.</div>
+    </div>
+  </div>
+
+  <!-- Action row -->
+  <div class="action-row" id="action-row" style="display:none">
+    <button class="act-btn" onclick="dlReport('md')"><i data-lucide="file-text" class="ic-sm"></i>MD</button>
+    <button class="act-btn" onclick="dlReport('json')"><i data-lucide="braces" class="ic-sm"></i>JSON</button>
+    <button class="act-btn" onclick="dlReport('html')"><i data-lucide="code-2" class="ic-sm"></i>HTML</button>
+    <button class="act-btn" onclick="dlSarif()" title="SARIF 2.1.0"><i data-lucide="shield" class="ic-sm"></i>SARIF</button>
+    <button class="act-btn primary" onclick="refreshObs()"><i data-lucide="refresh-cw" class="ic-sm"></i>Refresh</button>
+    <button class="act-btn danger" onclick="deleteJob()"><i data-lucide="trash-2" class="ic-sm"></i>Delete</button>
+  </div>
+</aside>
+
+<!-- ══ LOG PANEL ══ -->
+<section class="log">
+  <div class="log-hdr">
+    <div class="log-dot" id="log-dot"></div>
+    <div class="log-title">Live Intel Stream</div>
+    <div class="log-status-wrap">
+      <span class="log-badge" id="log-status"></span>
+      <div class="log-actions">
+        <button class="log-btn" onclick="clearLog()">Clear</button>
+        <button class="log-btn" id="scroll-lock-btn" onclick="toggleScrollLock()">Lock</button>
+      </div>
+    </div>
+  </div>
+  <div class="log-filters" id="log-filters">
+    <span class="fp fp-all on" data-f="all" onclick="setFilter(this)">All</span>
+    <span class="fp fp-job" data-f="job" onclick="setFilter(this)">Job</span>
+    <span class="fp fp-found" data-f="found" onclick="setFilter(this)">Found</span>
+    <span class="fp fp-vuln" data-f="vuln" onclick="setFilter(this)">Vuln</span>
+    <span class="fp fp-jsfinding" data-f="jsfinding" onclick="setFilter(this)">JS</span>
+    <span class="fp fp-module" data-f="module" onclick="setFilter(this)">Module</span>
+    <span class="fp fp-scanner" data-f="scanner" onclick="setFilter(this)">Scan</span>
+    <span class="fp fp-error" data-f="error" onclick="setFilter(this)">Error</span>
+    <span class="fp fp-info" data-f="info" onclick="setFilter(this)">Info</span>
+  </div>
+  <div class="log-scroll" id="log-scroll"></div>
+</section>
+
+</div>
+
+<!-- ══ FINDING DETAIL MODAL ══ -->
+<div class="fmodal" id="fmodal" onclick="if(event.target===this)closeFindingModal()">
+  <div class="fmodal-box">
+    <div class="fmodal-hdr">
+      <span class="pill" id="fmodal-sev"></span>
+      <span class="fmodal-type" id="fmodal-type"></span>
+      <button class="fmodal-x" onclick="closeFindingModal()">&times;</button>
+    </div>
+    <div class="fmodal-body" id="fmodal-body"></div>
+    <div class="fmodal-http" id="fmodal-http"></div>
+    <div class="fmodal-acts">
+      <button class="fmodal-btn" onclick="replayFinding(this)">Request / Response</button>
+      <button class="fmodal-btn" onclick="copyFinding()">Copy JSON</button>
+      <button class="fmodal-btn ai" onclick="askAIaboutFinding()">Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let selJobID = null, logFilter = 'all', scrollLocked = false, sse = null;
+let logEntries = [], jobs = [], obsInterval = null;
+let findFilter = { text:'', sev:'all', owasp:'all' };
+let vtData = {}, vtSeq = 0;
+const VT_ROW_H = 32;
+const PHASES = ['WHOIS','DNS','Subs','Ports','Probe','Robots','Backup','Headers','API Disc','Dorking','Fuzz','JS','Nuclei','WebVuln'];
+const BOUNTY_PHASES = ['Input','Infra','Crawler','JS Collect','Params','Deep Recon','Dorking','Fuzzing','Nuclei','Semgrep','Priority','Observe','Report'];
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  connectSSE();
+  loadJobs();
+  setInterval(loadJobs, 4000);
+  checkAI();
+  checkAcunetix();
+  initAdvOpts();
+  if (window.lucide) lucide.createIcons();
+
+  // Pipeline opts drawer
+  const typeEl = document.getElementById('inp-type');
+  if (typeEl) {
+    typeEl.addEventListener('change', () => {
+      const drawer = document.getElementById('pipeline-opts');
+      drawer.style.display = (['recon_pipeline','sast'].includes(typeEl.value)) ? 'flex' : 'none';
+    });
+  }
+});
+
+function toggleAdv() {
+  const body = document.getElementById('adv-opts');
+  const chev = document.getElementById('adv-chevron');
+  const open = body.style.display === 'flex';
+  body.style.display = open ? 'none' : 'flex';
+  if (chev) chev.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+// ══════════════════════════════════════════════════════════════
+// ACUNETIX CONFIG
+// ══════════════════════════════════════════════════════════════
+async function checkAcunetix() {
+  try {
+    const d = await (await fetch('/api/acunetix/status')).json();
+    const pill = document.getElementById('acu-pill');
+    const dot  = document.getElementById('acu-dot');
+    const txt  = document.getElementById('acu-pill-txt');
+    if (d.configured && d.ok) {
+      pill.className = 'status-pill online'; dot.className = 'status-dot pulse';
+      txt.textContent = 'Acunetix • Ready';
+      pill.title = 'Connected: ' + (d.base_url || '');
+    } else if (d.configured) {
+      pill.className = 'status-pill error'; dot.className = 'status-dot';
+      txt.textContent = 'Acunetix • Error';
+      pill.title = d.error || 'Acunetix unreachable';
+    } else {
+      pill.className = 'status-pill offline'; dot.className = 'status-dot';
+      txt.textContent = 'Acunetix • Off';
+    }
+  } catch {}
+}
+function openAcunetixCfg() {
+  document.getElementById('acu-modal').style.display = 'flex';
+  fetch('/api/acunetix/status').then(r=>r.json()).then(d=>{
+    if (d.base_url) document.getElementById('acu-url').value = d.base_url;
+    document.getElementById('acu-msg').textContent = d.configured
+      ? (d.ok ? 'Connected.' : ('Error: ' + (d.error||'unreachable'))) : 'Not configured.';
+  }).catch(()=>{});
+}
+function closeAcunetixCfg() { document.getElementById('acu-modal').style.display = 'none'; }
+async function saveAcunetix(btn) {
+  const base_url = document.getElementById('acu-url').value.trim();
+  const api_key  = document.getElementById('acu-key').value.trim();
+  const msg = document.getElementById('acu-msg');
+  if (!base_url || !api_key) { msg.style.color='var(--r)'; msg.textContent='Base URL and API key required.'; return; }
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'Testing…';
+  msg.style.color = 'var(--txt3)'; msg.textContent = 'Connecting…';
+  try {
+    const r = await fetch('/api/acunetix/configure', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({base_url, api_key})
+    });
+    const d = await r.json();
+    if (d.success) {
+      msg.style.color = 'var(--g)'; msg.textContent = 'Connected. Acunetix scans now available.';
+      document.getElementById('acu-key').value = '';
+      checkAcunetix();
+    } else {
+      msg.style.color = 'var(--r)'; msg.textContent = 'Failed: ' + (d.error || 'unknown error');
+    }
+  } catch(e) { msg.style.color='var(--r)'; msg.textContent = 'Error: ' + e.message; }
+  btn.disabled = false; btn.textContent = t;
+}
+
+// ══════════════════════════════════════════════════════════════
+// SSE — with exponential backoff for remote IP access
+// ══════════════════════════════════════════════════════════════
+let sseRetryDelay = 1000;
+function connectSSE() {
+  if (sse) { try { sse.close(); } catch {} sse = null; }
+  sse = new EventSource('/api/logs');
+  sse.onopen = () => {
+    dot('log-dot', 'live');
+    status('connected');
+    sseRetryDelay = 1000; // reset backoff on success
+  };
+  sse.onmessage = e => {
+    try { const d = JSON.parse(e.data); if (d && d.t) addLog(d); } catch {}
+  };
+  sse.onerror = () => {
+    dot('log-dot', 'err');
+    status('reconnecting…');
+    try { sse.close(); } catch {} sse = null;
+    setTimeout(connectSSE, sseRetryDelay);
+    sseRetryDelay = Math.min(sseRetryDelay * 1.5, 15000); // cap at 15s
+  };
+}
+
+function addLog(e) {
+  logEntries.push(e);
+  if (logEntries.length > 2000) logEntries.shift();
+  trackStep(e);
+  renderLog(e);
+}
+
+function renderLog(e) {
+  if (logFilter !== 'all' && e.level !== logFilter) return;
+  const s = document.getElementById('log-scroll');
+  const d = document.createElement('div');
+  d.className = 'll';
+  d.dataset.level = e.level;
+  d.innerHTML = `<span class="lt">${e.t}</span><span class="lv lv-${e.level||'info'}"></span><span class="lm">${esc(e.msg)}</span>`;
+  s.appendChild(d);
+  if (!scrollLocked) s.scrollTop = s.scrollHeight;
+  document.getElementById('log-status').textContent = `${logEntries.length} entries`;
+}
+
+function setFilter(el) {
+  document.querySelectorAll('.fp').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  logFilter = el.dataset.f;
+  const s = document.getElementById('log-scroll');
+  s.innerHTML = '';
+  logEntries.forEach(e => {
+    if (logFilter === 'all' || e.level === logFilter) renderLog(e);
+  });
+}
+
+function clearLog() { logEntries = []; document.getElementById('log-scroll').innerHTML = ''; }
+function toggleScrollLock() {
+  scrollLocked = !scrollLocked;
+  document.getElementById('scroll-lock-btn').textContent = scrollLocked ? 'Unlock' : 'Lock';
+}
+
+// ══════════════════════════════════════════════════════════════
+// JOBS
+// ══════════════════════════════════════════════════════════════
+async function loadJobs() {
+  try {
+    const r = await fetch('/api/jobs');
+    if (!r.ok) return;
+    jobs = (await r.json()) || [];
+    renderJobList();
+    updateGlobalStats();
+    maybeAutoSelect();
+    if (selJobID) refreshJobDetail();
+  } catch {}
+}
+
+let autoSelected = false;
+function maybeAutoSelect() {
+  if (autoSelected) return;
+  const m = location.hash.match(/job=([^&]+)/);
+  if (m && jobs.some(j => j.job.id === m[1])) { autoSelected = true; selectJob(m[1]); }
+}
+
+function renderJobList() {
+  const el = document.getElementById('job-list');
+  el.innerHTML = '';
+  [...jobs].reverse().forEach(j => {
+    const d = document.createElement('div');
+    d.className = 'job-item' + (j.job.id === selJobID ? ' sel' : '');
+    const statusClr = {running:'var(--c)',done:'var(--g)',error:'var(--r)',queued:'var(--a)'}[j.status] || 'var(--txt3)';
+    d.innerHTML = `<div class="job-target">${esc(j.job.target)}</div>
+    <div class="job-meta"><span class="job-type">${j.job.type}</span><span class="badge b-${j.status[0]}">${j.status}</span></div>`;
+    d.onclick = () => selectJob(j.job.id);
+    el.appendChild(d);
+  });
+}
+
+function updateGlobalStats() {
+  let findings = 0, obs = 0, crit = 0, high = 0;
+  jobs.forEach(j => {
+    (j.results || []).forEach(r => findings += (r.findings||[]).length);
+    (j.observations || []).forEach(o => {
+      obs++;
+      if (o.severity === 'critical') crit++;
+      if (o.severity === 'high') high++;
+    });
+  });
+  setText('gs-findings', findings);
+  setText('gs-obs', obs);
+  setText('gs-crit', crit);
+  setText('gs-high', high);
+  setText('gs-jobs', jobs.length);
+}
+
+async function selectJob(id) {
+  selJobID = id;
+  renderJobList();
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('job-detail').style.display = 'flex';
+  document.getElementById('action-row').style.display = 'flex';
+  await refreshJobDetail(true);
+  loadEndpoints();
+  loadJSFiles();
+  loadOverallAnalysis();
+  if (obsInterval) clearInterval(obsInterval);
+  obsInterval = setInterval(refreshObs, 5000);
+}
+
+let lastJobSig = {};
+function jobSig(rec) {
+  let f = 0;
+  (rec.results || []).forEach(r => f += (r.findings || []).length);
+  return `${rec.status}|${f}|${(rec.observations||[]).length}|${(rec.results||[]).length}`;
+}
+
+async function refreshJobDetail(force) {
+  const rec = jobs.find(j => j.job.id === selJobID);
+  if (!rec) return;
+  setText('jd-title', rec.job.target);
+  document.getElementById('jd-meta').textContent = `${rec.job.type} · ${rec.job.id.slice(0,8)}… · ${fmtTime(rec.created_at)}`;
+  document.getElementById('jd-status-badge').innerHTML = `<span class="badge b-${rec.status[0]}">${rec.status}</span>`;
+
+  const sig = jobSig(rec);
+  if (!force && lastJobSig[selJobID] === sig) return;
+  lastJobSig[selJobID] = sig;
+
+  const center = document.getElementById('center');
+  const keepScroll = (!force && center) ? center.scrollTop : 0;
+  renderStats(rec);
+  renderDashboard(rec);
+  renderPipeline(rec);
+  renderFindings(rec);
+  renderArchitecture(rec);
+  if (center && keepScroll) requestAnimationFrame(() => { center.scrollTop = keepScroll; });
+  await refreshObs();
+}
+
+let activeCenterTab = 'dashboard';
+window.switchCenterTab = function(tabName) {
+  activeCenterTab = tabName;
+  const allTabs = ['dashboard','architecture','graph','monitors'];
+  const allViews = {
+    'dashboard': 'dashboard-view',
+    'architecture': 'architecture-view',
+    'graph': 'graph-view',
+    'monitors': 'monitors-view'
+  };
+  allTabs.forEach(t => {
+    const btn = document.getElementById('ctab-'+t);
+    const view = document.getElementById(allViews[t]);
+    if (!btn || !view) return;
+    if (t === tabName) {
+      btn.classList.add('on');
+      view.style.display = 'flex';
+    } else {
+      btn.classList.remove('on');
+      view.style.display = 'none';
+    }
+  });
+  if (tabName === 'architecture') {
+    const rec = jobs.find(j => j.job.id === selJobID);
+    if (rec) renderArchitecture(rec);
+  } else if (tabName === 'graph') {
+    loadAttackGraph();
+  } else if (tabName === 'monitors') {
+    loadMonitors();
+  }
+};
+
+// ══════════════════════════════════════════════════════════════
+// ATTACK SURFACE GRAPH (force-directed SVG)
+// ══════════════════════════════════════════════════════════════
+let graphNodes = [], graphLinks = [], graphSim = null;
+
+window.loadAttackGraph = async function() {
+  const rec = jobs.find(j => j.job.id === selJobID);
+  const domain = rec ? rec.job.target : null;
+  const empty = document.getElementById('graph-empty');
+  const svg = document.getElementById('graph-svg');
+  const statsEl = document.getElementById('graph-stats');
+  svg.innerHTML = '';
+  statsEl.innerHTML = '';
+  if (!domain) { if(empty) empty.style.display='flex'; return; }
+  if(empty) empty.style.display = 'none';
+  try {
+    const resp = await fetch(`/api/attack-graph?domain=${encodeURIComponent(domain)}`);
+    if (!resp.ok) { if(empty) { empty.textContent = 'No graph data yet — run a scan first'; empty.style.display='flex'; } return; }
+    const nodes = await resp.json();
+    if (!nodes || !nodes.length) { if(empty) { empty.textContent = 'No graph data yet — run a scan first'; empty.style.display='flex'; } return; }
+    renderGraphSVG(nodes, svg, statsEl);
+  } catch(e) {
+    if(empty) { empty.textContent = 'Error loading graph: ' + e.message; empty.style.display='flex'; }
+  }
+};
+
+function renderGraphSVG(nodes, svg, statsEl) {
+  // Build host-level aggregation: one node per unique hostname
+  const hostMap = {};
+  nodes.forEach(n => {
+    try {
+      const host = new URL(n.url).hostname;
+      if (!hostMap[host]) hostMap[host] = { host, urls: [], scanCount: n.scan_count || 1, isNew: n.scan_count === 1 };
+      hostMap[host].urls.push(n.url);
+    } catch(e) {}
+  });
+
+  const hostList = Object.values(hostMap);
+  const totalEndpoints = nodes.length;
+  const newNodes = hostList.filter(h => h.isNew).length;
+  const uniqueHosts = hostList.length;
+
+  // Stats bar
+  statsEl.innerHTML = [
+    `<div style="background:var(--sur2);border:1px solid var(--brd);border-radius:8px;padding:8px 14px;font-size:10px;color:var(--txt2)"><span style="font-size:18px;font-weight:700;color:var(--c);font-family:var(--mono)">${uniqueHosts}</span><br>Hosts</div>`,
+    `<div style="background:var(--sur2);border:1px solid var(--brd);border-radius:8px;padding:8px 14px;font-size:10px;color:var(--txt2)"><span style="font-size:18px;font-weight:700;color:var(--v);font-family:var(--mono)">${totalEndpoints}</span><br>Total Endpoints</div>`,
+    `<div style="background:var(--sur2);border:1px solid ${newNodes>0?'rgba(239,68,68,.4)':'var(--brd)'};border-radius:8px;padding:8px 14px;font-size:10px;color:var(--txt2)"><span style="font-size:18px;font-weight:700;color:${newNodes>0?'var(--r)':'var(--txt3)'};font-family:var(--mono)">${newNodes}</span><br>New This Scan</div>`,
+  ].join('');
+
+  const W = svg.clientWidth || 700, H = parseInt(svg.getAttribute('height')) || 420;
+  const cx = W/2, cy = H/2;
+  const R = Math.min(W, H) * 0.35;
+
+  // Compute positions (circular layout, root in center)
+  const domain = hostList.length > 0 ? hostList[0].host.split('.').slice(-2).join('.') : '';
+  const satellites = hostList.filter(h => !h.host.match(/^(www\.)?/) || h.host !== domain);
+  const angleStep = (2 * Math.PI) / Math.max(satellites.length, 1);
+
+  // SVG defs for glow
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  defs.innerHTML = `
+    <filter id="glow-r"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-v"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      @keyframes pulseDot{0%,100%{opacity:1;r:8}50%{opacity:.5;r:11}}
+      .new-node{animation:pulseDot 1.5s ease-in-out infinite}
+    </style>
+  `;
+  svg.appendChild(defs);
+
+  // Draw edges from center to all hosts
+  satellites.forEach((h, i) => {
+    const angle = i * angleStep - Math.PI/2;
+    const x = cx + R * Math.cos(angle), y = cy + R * Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', x); line.setAttribute('y2', y);
+    line.setAttribute('stroke', 'rgba(124,58,237,0.25)'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+  });
+
+  // Draw nodes
+  const drawHost = (h, x, y, isRoot) => {
+    const r = isRoot ? 22 : (h.isNew ? 11 : 9);
+    const color = h.isNew ? '#ef4444' : (isRoot ? '#7c3aed' : '#0ea5e9');
+    const filter = h.isNew ? 'glow-r' : (isRoot ? 'glow-v' : '');
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.style.cursor = 'pointer';
+    g.addEventListener('click', () => showGraphNodeDetail(h));
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', r);
+    circle.setAttribute('fill', color.replace('#', '') === 'ef4444' ? 'rgba(239,68,68,0.2)' : (isRoot ? 'rgba(124,58,237,0.2)' : 'rgba(14,165,233,0.15)'));
+    circle.setAttribute('stroke', color); circle.setAttribute('stroke-width', h.isNew ? '2' : '1.5');
+    if (filter) circle.setAttribute('filter', `url(#${filter})`);
+    if (h.isNew) circle.classList.add('new-node');
+    g.appendChild(circle);
+
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', x); label.setAttribute('y', y + r + 14);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('fill', 'rgba(241,245,249,0.8)');
+    label.setAttribute('font-size', isRoot ? '10' : '9');
+    label.setAttribute('font-family', 'JetBrains Mono, monospace');
+    label.textContent = h.host.length > 22 ? h.host.slice(0,19)+'…' : h.host;
+    g.appendChild(label);
+
+    const countLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    countLabel.setAttribute('x', x); countLabel.setAttribute('y', y + 4);
+    countLabel.setAttribute('text-anchor', 'middle');
+    countLabel.setAttribute('fill', 'rgba(241,245,249,0.9)');
+    countLabel.setAttribute('font-size', '9');
+    countLabel.setAttribute('font-family', 'JetBrains Mono, monospace');
+    countLabel.setAttribute('font-weight', '700');
+    countLabel.textContent = h.urls.length;
+    g.appendChild(countLabel);
+
+    if (h.isNew) {
+      const badge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      badge.setAttribute('x', x + r); badge.setAttribute('y', y - r);
+      badge.setAttribute('fill', '#ef4444'); badge.setAttribute('font-size', '8');
+      badge.setAttribute('font-weight', '700');
+      badge.textContent = 'NEW';
+      g.appendChild(badge);
+    }
+    svg.appendChild(g);
+  };
+
+  // Center root node
+  drawHost({ host: domain, urls: nodes.map(n=>n.url), isNew: false }, cx, cy, true);
+
+  satellites.forEach((h, i) => {
+    const angle = i * angleStep - Math.PI/2;
+    const x = cx + R * Math.cos(angle), y = cy + R * Math.sin(angle);
+    drawHost(h, x, y, false);
+  });
+}
+
+function showGraphNodeDetail(h) {
+  const el = document.getElementById('graph-node-detail');
+  if (!el) return;
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;color:var(--txt)">${h.host}</div>
+      ${h.isNew ? '<span style="font-size:8px;padding:2px 8px;border-radius:10px;background:rgba(239,68,68,.15);color:var(--r);border:1px solid rgba(239,68,68,.3);font-weight:700">NEW THIS SCAN</span>' : ''}
+    </div>
+    <div style="font-size:9px;color:var(--txt3);margin-bottom:8px">${h.urls.length} endpoints discovered</div>
+    <div style="display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto">
+      ${h.urls.slice(0,50).map(u => `<div style="font-family:var(--mono);font-size:9px;color:var(--txt2);padding:3px 6px;background:var(--sur3);border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u}</div>`).join('')}
+      ${h.urls.length > 50 ? `<div style="font-size:9px;color:var(--txt3);padding:4px">…and ${h.urls.length-50} more</div>` : ''}
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════════
+// CONTINUOUS MONITORS
+// ══════════════════════════════════════════════════════════════
+window.showAddMonitor = function() {
+  const f = document.getElementById('add-monitor-form');
+  if (f) { f.style.display = f.style.display === 'none' ? 'flex' : 'none'; }
+};
+
+window.loadMonitors = async function() {
+  const list = document.getElementById('monitors-list');
+  if (!list) return;
+  try {
+    const resp = await fetch('/api/monitors');
+    const monitors = await resp.json();
+    if (!monitors || !monitors.length) {
+      list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--txt3);font-size:11px">No monitors configured — click + Add Monitor to schedule a recurring scan.</div>';
+      return;
+    }
+    list.innerHTML = monitors.map(m => `
+      <div style="background:var(--sur2);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <div style="font-size:12px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.target}</div>
+            <span style="font-size:8px;padding:2px 8px;border-radius:10px;background:${m.active?'rgba(34,197,94,.1)':'rgba(71,85,105,.15)'};color:${m.active?'var(--g)':'var(--txt3)'};border:1px solid ${m.active?'rgba(34,197,94,.3)':'rgba(71,85,105,.3)'};font-weight:700;white-space:nowrap">${m.active?'ACTIVE':'PAUSED'}</span>
+          </div>
+          <div style="font-size:9px;color:var(--txt3)">
+            <span style="font-family:var(--mono)">${m.job_type}</span> · every <strong style="color:var(--txt2)">${m.interval_hours}h</strong>
+            ${m.last_run ? ` · last run: <span style="color:var(--txt2)">${new Date(m.last_run).toLocaleString()}</span>` : ' · never run'}
+            · next: <span style="color:var(--c)">${new Date(m.next_run).toLocaleString()}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button onclick="toggleMonitor(${m.id},${!m.active})" style="padding:5px 12px;border-radius:6px;border:1px solid var(--brd2);background:var(--sur3);color:var(--txt2);font-size:10px;cursor:pointer">${m.active?'Pause':'Resume'}</button>
+          <button onclick="deleteMonitor(${m.id})" style="padding:5px 10px;border-radius:6px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.07);color:var(--r);font-size:10px;cursor:pointer">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    list.innerHTML = '<div style="color:var(--r);font-size:11px;padding:16px">Error loading monitors: ' + e.message + '</div>';
+  }
+};
+
+window.createMonitor = async function() {
+  const target = document.getElementById('mon-target')?.value?.trim();
+  const jobType = document.getElementById('mon-type')?.value;
+  const interval = parseInt(document.getElementById('mon-interval')?.value) || 24;
+  if (!target) { alert('Target domain is required'); return; }
+  try {
+    const resp = await fetch('/api/monitors', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target, job_type: jobType, interval_hours: interval })
+    });
+    if (!resp.ok) { const t = await resp.text(); alert('Error: ' + t); return; }
+    document.getElementById('add-monitor-form').style.display = 'none';
+    document.getElementById('mon-target').value = '';
+    await loadMonitors();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.deleteMonitor = async function(id) {
+  if (!confirm('Delete this monitor?')) return;
+  try {
+    await fetch('/api/monitors/' + id, { method: 'DELETE' });
+    await loadMonitors();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.toggleMonitor = async function(id, active) {
+  try {
+    await fetch('/api/monitors/' + id, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ active })
+    });
+    await loadMonitors();
+  } catch(e) { alert('Error: ' + e.message); }
+};
+
+
+
+// ══════════════════════════════════════════════════════════════
+// ARCHITECTURE VIEW
+// ══════════════════════════════════════════════════════════════
+function getHost(f, moduleTarget) {
+  if (f.type === 'subdomain') return f.value.toLowerCase().trim();
+  if (f.type === 'port' && f.meta?.host) return f.meta.host.toLowerCase().trim();
+  try {
+    if (f.value && f.value.startsWith('http')) return new URL(f.value).hostname.toLowerCase();
+    if (f.meta?.url && f.meta.url.startsWith('http')) return new URL(f.meta.url).hostname.toLowerCase();
+    if (f.meta?.file && f.meta.file.startsWith('http')) return new URL(f.meta.file).hostname.toLowerCase();
+  } catch(e){}
+  if (moduleTarget && moduleTarget !== 'all') return moduleTarget.toLowerCase().trim();
+  return null;
+}
+function scColorBg(sc) {
+  if (sc >= 200 && sc < 300) return 'rgba(34,197,94,0.1)';
+  if (sc >= 300 && sc < 400) return 'rgba(124,58,237,0.1)';
+  if (sc >= 400 && sc < 500) return 'rgba(245,158,11,0.1)';
+  return 'rgba(239,68,68,0.1)';
+}
+function scColorText(sc) {
+  if (sc >= 200 && sc < 300) return 'var(--g)';
+  if (sc >= 300 && sc < 400) return 'var(--v)';
+  if (sc >= 400 && sc < 500) return 'var(--a)';
+  return 'var(--r)';
+}
+
+function renderArchitecture(rec) {
+  const el = document.getElementById('architecture-view');
+  if (!el) return;
+  const hostsMap = {};
+  const rootTarget = rec.job.target.toLowerCase().trim();
+  hostsMap[rootTarget] = { hostname: rootTarget, ip:'', scheme:'', status:null, title:'Root Domain', server:'', tech:[], ports:[], vulns:[], apis:[], buckets:[] };
+  const globalBuckets = [];
+  const results = rec.results || [];
+  results.forEach(r => {
+    const mod = r.module;
+    const modTarget = r.target ? r.target.toLowerCase().trim() : '';
+    (r.findings || []).forEach(f => {
+      const hostKey = getHost(f, modTarget);
+      if (f.type === 'bucket') {
+        const bname = f.meta?.name || f.value || '';
+        if (!globalBuckets.some(b => b.name === bname)) {
+          globalBuckets.push({ name:bname, provider:f.meta?.provider||'aws', public:f.meta?.public||false, readable:f.meta?.readable||false, writable:f.meta?.writable||false, url:f.value||'' });
+        }
+      }
+      if (!hostKey) return;
+      if (!hostsMap[hostKey]) hostsMap[hostKey] = { hostname:hostKey, ip:'', scheme:'', status:null, title:'', server:'', tech:[], ports:[], vulns:[], apis:[], buckets:[] };
+      const h = hostsMap[hostKey];
+      if (f.type === 'subdomain') {
+        if (f.meta?.ip) h.ip = f.meta.ip;
+        if (f.meta?.scheme) h.scheme = f.meta.scheme;
+        if (f.meta?.status_code) h.status = f.meta.status_code;
+        if (f.meta?.ips && f.meta.ips.length > 0) h.ip = f.meta.ips[0];
+      } else if (mod === 'httpprobe') {
+        if (f.meta?.status) h.status = f.meta.status;
+        if (f.meta?.title) h.title = f.meta.title;
+        if (f.meta?.server) h.server = f.meta.server;
+        if (f.meta?.tech) f.meta.tech.forEach(t => { if (!h.tech.includes(t)) h.tech.push(t); });
+      } else if (mod === 'portscan' && f.type === 'open_port') {
+        let portStr = f.value, portNum = parseInt(portStr), service = '';
+        if (portStr.includes('/')) { const parts = portStr.split('/'); portNum = parseInt(parts[0]); service = parts[1]; }
+        const banner = f.meta?.banner || '';
+        if (!h.ports.some(p => p.port === portNum)) h.ports.push({ port:portNum, service, banner });
+      } else if (f.type === 'port' && f.meta?.port) {
+        const portNum = f.meta.port;
+        if (!h.ports.some(p => p.port === portNum)) h.ports.push({ port:portNum, service:f.meta.service||'', banner:f.meta.banner||'' });
+      } else if (f.type === 'bucket') {
+        const bname = f.meta?.name || f.value || '';
+        if (!h.buckets.some(b => b.name === bname)) h.buckets.push({ name:bname, provider:f.meta?.provider||'aws', public:f.meta?.public||false, readable:f.meta?.readable||false, writable:f.meta?.writable||false });
+      } else if (mod === 'apidiscovery' || mod === 'crawler') {
+        if (f.value && !h.apis.includes(f.value)) h.apis.push(f.value);
+      }
+      const sev = sevOf(f), owasp = owaspOf(f);
+      const isVulnModule = ['webvuln','vuln','vuln_subdomains','sast','semgrep','acunetix'].includes(mod);
+      const isHighSev = ['critical','high','medium','low'].includes(sev);
+      if ((isVulnModule || isHighSev) && !['subdomain','open_port','port','bucket'].includes(f.type)) {
+        const title = f.meta?.title || f.meta?.issue || f.value || f.type;
+        if (!h.vulns.some(v => v.title === title && v.type === f.type)) {
+          h.vulns.push({ type:f.type, severity:sev, title, description:f.meta?.description||f.meta?.details||f.value||'', owasp });
+        }
+      }
+    });
+  });
+
+  const totalHosts = Object.keys(hostsMap).length;
+  const activeHosts = Object.values(hostsMap).filter(h => h.status !== null).length;
+  let totalPorts = 0, vulnNodes = 0;
+  Object.values(hostsMap).forEach(h => { totalPorts += h.ports.length; if (h.vulns.length > 0) vulnNodes++; });
+
+  let html = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px">
+    <div style="background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;text-align:center">
+      <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--v)">${totalHosts}</div>
+      <div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Hosts</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;text-align:center">
+      <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--g)">${activeHosts}</div>
+      <div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Active</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;text-align:center">
+      <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--c)">${totalPorts}</div>
+      <div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Open Ports</div>
+    </div>
+    <div style="background:var(--sur);border:1px solid ${vulnNodes>0?'rgba(239,68,68,0.4)':'var(--brd)'};border-radius:8px;padding:10px 14px;text-align:center;background:${vulnNodes>0?'rgba(239,68,68,0.04)':'var(--sur)'}">
+      <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--r)">${vulnNodes}</div>
+      <div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Vulnerable</div>
+    </div>
+  </div>`;
+
+  html += `<div style="background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-direction:column;align-items:center;border-bottom:1px solid var(--brd);padding-bottom:14px">
+      <div style="font-size:9px;font-weight:700;color:var(--v);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px">ORGANIZATION ROOT</div>
+      <div style="font-size:18px;font-weight:800;font-family:var(--mono);display:flex;align-items:center;gap:8px">
+        <i data-lucide="globe" style="width:18px;height:18px;color:var(--v)"></i>${rec.job.target}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px">`;
+
+  Object.values(hostsMap).sort((a,b)=>b.vulns.length-a.vulns.length||a.hostname.localeCompare(b.hostname)).forEach(h => {
+    const isVuln = h.vulns.length > 0;
+    html += `<div class="arch-card" style="background:${isVuln?'rgba(239,68,68,.02)':'var(--sur2)'};border:1px solid ${isVuln?'rgba(239,68,68,.4)':'var(--brd)'};border-radius:9px;padding:13px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${isVuln?'var(--r)':'var(--v)'}"></div>
+      <div style="padding-left:5px">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+          <div style="font-size:12px;font-weight:700;font-family:var(--mono);color:var(--txt);word-break:break-all">${h.hostname}</div>
+          <div style="display:flex;gap:3px;flex-shrink:0">
+            ${h.scheme?`<span class="badge" style="background:var(--vl);color:var(--v)">${h.scheme}</span>`:''}
+            ${h.status?`<span class="badge" style="background:${scColorBg(h.status)};color:${scColorText(h.status)}">${h.status}</span>`:''}
+          </div>
+        </div>
+        ${h.title?`<div style="font-size:10px;color:var(--txt2);margin-top:3px;font-style:italic">${esc(h.title)}</div>`:''}
+      </div>
+      ${h.ip?`<div style="padding-left:5px;font-size:10px;font-family:var(--mono);color:var(--txt2);display:flex;align-items:center;gap:5px"><i data-lucide="server" style="width:10px;height:10px;color:var(--txt3)"></i>${esc(h.ip)}</div>`:''}
+      ${h.tech.length?`<div style="padding-left:5px;display:flex;flex-wrap:wrap;gap:3px">${h.tech.map(t=>`<span style="font-size:8px;background:var(--sur3);border:1px solid var(--brd2);color:var(--txt2);padding:1px 6px;border-radius:3px">${esc(t)}</span>`).join('')}</div>`:''}
+      ${h.ports.length?`<div style="border-top:1px solid var(--brd);padding-top:7px;padding-left:5px">
+        <div style="font-size:8px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Open Ports</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px">
+          ${h.ports.map(p=>`<span class="port-pill" title="${esc(p.banner)}" style="font-size:9px;font-family:var(--mono);background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.18);color:var(--c);padding:2px 6px;border-radius:4px;cursor:help">${p.port}${p.service?'/'+esc(p.service):''}</span>`).join('')}
+        </div></div>`:''}
+      ${h.vulns.length?`<div style="border-top:1px solid rgba(239,68,68,.2);padding-top:7px;padding-left:5px">
+        <div style="font-size:8px;font-weight:700;color:var(--r);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px">Vulnerabilities (${h.vulns.length})</div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          ${h.vulns.slice(0,5).map(v=>{
+            const c=v.severity==='critical'?'var(--r)':v.severity==='high'?'var(--o)':v.severity==='medium'?'var(--a)':'var(--g)';
+            return `<div style="font-size:10px;background:${c}10;border:1px solid ${c}33;border-radius:5px;padding:5px;display:flex;justify-content:space-between;align-items:center;gap:5px">
+              <span style="font-weight:600;color:var(--txt);word-break:break-word">${esc(v.title)}</span>
+              <span class="badge" style="background:${c}18;color:${c};border:1px solid ${c}33;flex-shrink:0">${v.severity}</span>
+            </div>`;
+          }).join('')}
+          ${h.vulns.length>5?`<div style="font-size:9px;color:var(--txt3);text-align:center">+${h.vulns.length-5} more</div>`:''}
+        </div></div>`:''}
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  el.innerHTML = html;
+  if (window.lucide) lucide.createIcons();
+}
+
+// ══════════════════════════════════════════════════════════════
+// STATS & DASHBOARD
+// ══════════════════════════════════════════════════════════════
+function renderStats(rec) {
+  const results = rec.results || [];
+  let total = 0, subs = 0, vulns = 0, obs = (rec.observations || []).length;
+  results.forEach(r => {
+    total += (r.findings||[]).length;
+    if (r.module === 'subdomain') subs += (r.findings||[]).length;
+    if (r.module === 'vuln' || r.module === 'vuln_subdomains') {
+      (r.findings||[]).forEach(f => { if (['critical','high','medium'].includes(f.type)) vulns++; });
+    }
+  });
+  document.getElementById('jd-stats').innerHTML = `
+    <div class="stat-card vuln"><div class="stat-n">${total}</div><div class="stat-l">Total Findings</div></div>
+    <div class="stat-card obs"><div class="stat-n">${obs}</div><div class="stat-l">Intel Obs.</div></div>
+    <div class="stat-card ok"><div class="stat-n">${subs}</div><div class="stat-l">Subdomains</div></div>
+    <div class="stat-card crit"><div class="stat-n">${vulns}</div><div class="stat-l">Vulns</div></div>`;
+}
+
+const OWASP_CATS = [['A01','Broken Access'],['A02','Crypto Failures'],['A03','Injection'],
+  ['A04','Insecure Design'],['A05','Misconfig'],['A06','Vuln Components'],
+  ['A07','Auth Failures'],['A08','Integrity'],['A09','Logging'],['A10','SSRF']];
+const SEV_COL = {critical:'#ef4444',high:'#f97316',medium:'#f59e0b',low:'#22c55e',info:'#0ea5e9'};
+
+function renderDashboard(rec) {
+  const el = document.getElementById('scan-dashboard');
+  if (!el) return;
+  const findings = [];
+  (rec.results || []).forEach(r => (r.findings || []).forEach(f => findings.push(f)));
+  const obs = rec.observations || [];
+  const sevc = {critical:0,high:0,medium:0,low:0,info:0};
+  const owc = {};
+  const typec = {};
+  findings.forEach(f => {
+    const s = sevOf(f); if (sevc[s] !== undefined) sevc[s]++;
+    const o = owaspOf(f);
+    if (o) { const k = o.split(':')[0]; (owc[k] = owc[k] || {n:0,crit:false}).n++; if (s==='critical') owc[k].crit = true; }
+    typec[f.type] = (typec[f.type] || 0) + 1;
+  });
+  obs.forEach(o => { const s = (o.severity||'info').toLowerCase(); if (sevc[s] !== undefined) sevc[s]++; });
+
+  const total = Object.values(sevc).reduce((a,b)=>a+b,0);
+  if (findings.length === 0 && obs.length === 0) { el.innerHTML = ''; return; }
+
+  const order = ['critical','high','medium','low','info'];
+  const R = 66, C = 2*Math.PI*R; let off = 0, arcs = '';
+  order.forEach(s => { const v = sevc[s]; if (!v) return;
+    const len = (v/(total||1))*C;
+    arcs += `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${SEV_COL[s]}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" stroke-linecap="round"/>`;
+    off += len;
+  });
+  if (!arcs) arcs = `<circle r="${R}" cx="75" cy="75" fill="none" stroke="var(--brd)" stroke-width="16"/>`;
+  const legend = order.filter(s=>sevc[s]).map(s=>`<span class="dash-leg"><i style="background:${SEV_COL[s]}"></i>${s} ${sevc[s]}</span>`).join('');
+  const grid = OWASP_CATS.map(([k,d]) => {
+    const c = owc[k]; const hit = c && c.n>0;
+    return `<div class="owasp-cell ${hit?'hit':''} ${hit&&c.crit?'crit':''}"><span class="owasp-cnt">${hit?c.n:''}</span><div class="owasp-cat">${k}</div><div class="owasp-desc">${d}</div></div>`;
+  }).join('');
+  const types = Object.entries(typec).sort((a,b)=>b[1]-a[1]).slice(0,16)
+    .map(([t,n]) => `<span class="dash-type">${esc(t.replace(/_/g,' '))}<b>${n}</b></span>`).join('')
+    || '<span style="color:var(--txt3);font-size:10px">No findings yet</span>';
+
+  el.innerHTML = `<div class="dash">
+    <div class="dash-donut">
+      <div class="dash-donut-center"><svg width="150" height="150">${arcs}</svg>
+        <div class="dash-donut-lbl"><div class="dash-donut-n">${total}</div><div class="dash-donut-t">Rated</div></div></div>
+      <div class="dash-legend">${legend || '<span class="dash-leg" style="color:var(--txt3)">no severities yet</span>'}</div>
+    </div>
+    <div class="dash-right">
+      <div><div class="dash-sec-title">OWASP Top 10 Coverage</div><div class="owasp-grid">${grid}</div></div>
+      <div><div class="dash-sec-title">Finding Types · ${findings.length} total · ${obs.length} intel</div><div class="dash-types">${types}</div></div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// PIPELINE TRACKER
+// ══════════════════════════════════════════════════════════════
+const STEP_ORDER = ['whois','dnsrecon','subdomain','asn','portscan','httpprobe','robotsitemap',
+  'backupcheck','headers','apidiscovery','dorking','crawler','jsanalyzer','params','fuzz',
+  'vuln','vuln_subdomains','semgrep','priority','webvuln','iast','acunetix'];
+const MOD_LABEL = {whois:'WHOIS',dnsrecon:'DNS',subdomain:'Subs',asn:'ASN',portscan:'Ports',
+  httpprobe:'HTTP',robotsitemap:'Robots',backupcheck:'Backup',headers:'Headers',
+  apidiscovery:'API',dorking:'Dork',crawler:'Crawl',jsanalyzer:'JS',
+  params:'Params',fuzz:'Fuzz',vuln:'Nuclei',vuln_subdomains:'NucleiS',semgrep:'Semgrep',
+  priority:'Priority',webvuln:'WebVuln',iast:'IAST',acunetix:'Acunetix'};
+let liveSteps = {};
+
+function trackStep(e) {
+  if (e.level === 'scanner') {
+    const sm = e.msg.match(/^\[scan\]\s+(\S+)\s+name=(\S+)\s+done=(\d+)\s+total=(\d+)/);
+    if (sm) {
+      const parent = sm[1];
+      const s = liveSteps[parent] || { order: STEP_ORDER.indexOf(parent) };
+      s.sub = sm[3] + '/' + sm[4]; s.scanName = sm[2];
+      if (s.status !== 'done') s.status = 'running';
+      if (s.order < 0) s.order = STEP_ORDER.indexOf(parent);
+      liveSteps[parent] = s;
+      const rec = jobs.find(j => j.job.id === selJobID);
+      if (rec) renderPipeline(rec);
+    }
+    return;
+  }
+  if (e.level !== 'module' && e.level !== 'error') return;
+  const m = e.msg.match(/^\[(start|done|fail)\]\s+(\S+)\s+target=(\S+)/);
+  if (!m) return;
+  const kind = m[1], mod = m[2], target = m[3];
+  const s = liveSteps[mod] || { order: STEP_ORDER.indexOf(mod) };
+  s.target = target;
+  if (kind === 'start') s.status = 'running';
+  else if (kind === 'done') {
+    s.status = 'done';
+    const rm = e.msg.match(/results=(\d+)/); if (rm) s.count = +rm[1];
+    const em = e.msg.match(/elapsed=(\S+)/); if (em) s.elapsed = em[1];
+  } else s.status = 'fail';
+  if (s.order < 0) s.order = STEP_ORDER.length + Object.keys(liveSteps).length;
+  liveSteps[mod] = s;
+  const rec = jobs.find(j => j.job.id === selJobID);
+  if (rec && stepMatchesJob(s, rec)) renderPipeline(rec);
+}
+
+function stepMatchesJob(s, rec) {
+  if (!s.target || !rec) return false;
+  const t = s.target.replace(/^https?:\/\//, '').replace(/\/.*$/, '').split(':')[0];
+  const jt = String(rec.job.target).replace(/^https?:\/\//, '').split(':')[0];
+  return t === jt || t.endsWith('.' + jt) || t.includes(jt) || jt.includes(t);
+}
+
+function renderPipeline(rec) {
+  const el = document.getElementById('pipeline-stages');
+  if (!el) return;
+  let steps = Object.entries(liveSteps).filter(([, s]) => stepMatchesJob(s, rec));
+  const seen = new Set(steps.map(([m]) => m));
+  (rec.results || []).forEach(r => {
+    if (!seen.has(r.module)) { seen.add(r.module); steps.push([r.module, { status: 'done', order: STEP_ORDER.indexOf(r.module) }]); }
+  });
+  steps.sort((a, b) => (a[1].order < 0 ? 99 : a[1].order) - (b[1].order < 0 ? 99 : b[1].order));
+  if (steps.length === 0) {
+    el.innerHTML = `<div style="color:var(--txt3);font-size:10px;font-family:var(--mono)">${rec.status==='running'?'Starting scan…':'No steps recorded'}</div>`;
+    return;
+  }
+  el.innerHTML = steps.map(([m, s], i) => {
+    const cls = s.status === 'done' ? 'done' : s.status === 'running' ? 'running' : s.status === 'fail' ? 'fail' : 'pending';
+    const sym = s.status === 'done' ? '✓' : s.status === 'running' ? '…' : s.status === 'fail' ? '✗' : (i + 1);
+    const cnt = (s.count != null) ? ` <span style="color:var(--txt3)">${s.count}</span>` : '';
+    const sub = (s.sub && s.status === 'running') ? ` <span style="color:#a855f7">${s.sub}</span>` : '';
+    const tip = `${m} ${s.status||''} ${s.elapsed||''}${s.scanName?' · '+s.scanName:''}`.trim();
+    return `<div class="stage">
+      <div class="stage-dot ${cls}" title="${esc(tip)}">${sym}</div>
+      <div class="stage-label">${esc(MOD_LABEL[m] || m)}${cnt}${sub}</div>
+    </div>${i < steps.length - 1 ? `<div class="stage-connector ${s.status==='done'?'done':s.status==='running'?'running':''}"></div>` : ''}`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// FINDINGS
+// ══════════════════════════════════════════════════════════════
+function extractHostname(f) {
+  try {
+    if (f.type === 'subdomain') return f.value.toLowerCase().trim();
+    if (f.value && f.value.startsWith('http')) return new URL(f.value).hostname.toLowerCase();
+    if (f.meta?.url && f.meta.url.startsWith('http')) return new URL(f.meta.url).hostname.toLowerCase();
+    if (f.meta?.file && f.meta.file.startsWith('js_files/')) return f.meta.file.split('/')[1].toLowerCase();
+    if (f.meta?.file && f.meta.file.startsWith('http')) return new URL(f.meta.file).hostname.toLowerCase();
+  } catch(e){}
+  return null;
+}
+
+window.applySubdomainFilter = function() {
+  if (selJobID) refreshJobDetail(true);
+};
+
+function renderFindings(rec) {
+  const el = document.getElementById('findings-sections');
+  const results = rec.results || [];
+
+  const hostnames = new Set();
+  results.forEach(r => {
+    (r.findings||[]).forEach(f => {
+      const h = extractHostname(f);
+      if (h) hostnames.add(h);
+    });
+  });
+
+  const filterEl = document.getElementById('subdomain-filter');
+  const currentVal = filterEl.value;
+  let filterHtml = '<option value="all">All Targets</option>';
+  Array.from(hostnames).sort().forEach(h => {
+    filterHtml += `<option value="${h}" ${h === currentVal ? 'selected' : ''}>${h}</option>`;
+  });
+  filterEl.innerHTML = filterHtml;
+  const activeFilter = filterEl.value;
+
+  el.innerHTML = '';
+  vtData = {};
+  document.getElementById('find-tools').style.display = 'flex';
+
+  const grouped = {};
+  results.forEach(r => {
+    const key = r.module;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(...(r.findings||[]));
+  });
+
+  const sevCounts = {critical:0,high:0,medium:0,low:0,info:0};
+  const owaspCounts = {};
+  let shown = 0, totalAll = 0;
+
+  Object.entries(grouped).forEach(([mod, findings]) => {
+    const filtered = findings.filter(f => {
+      totalAll++;
+      if (activeFilter !== 'all') {
+        const h = extractHostname(f);
+        if (h && h !== activeFilter) return false;
+      }
+      if (!matchesFind(f)) return false;
+      const s = sevOf(f); if (sevCounts[s] !== undefined) sevCounts[s]++;
+      const ow = owaspOf(f); if (ow) owaspCounts[ow] = (owaspCounts[ow]||0)+1;
+      shown++;
+      return true;
+    });
+    if (!filtered.length) return;
+    el.appendChild(buildFindingSection(mod, filtered));
+  });
+
+  renderFindSummary(sevCounts, owaspCounts, shown, totalAll);
+  if (window.lucide) lucide.createIcons();
+  initVirtualTables();
+}
+
+function sevOf(f) {
+  const m = f.meta || {};
+  if (m.severity) return String(m.severity).toLowerCase();
+  const t = String(f.type || '').toLowerCase();
+  if (['critical','high','medium','low','info'].includes(t)) return t;
+  return 'info';
+}
+function owaspOf(f) { return (f.meta && f.meta.owasp) || ''; }
+
+function matchesFind(f) {
+  if (findFilter.sev !== 'all' && sevOf(f) !== findFilter.sev) return false;
+  if (findFilter.owasp !== 'all' && owaspOf(f) !== findFilter.owasp) return false;
+  if (findFilter.text) {
+    const hay = ((f.value||'') + ' ' + (f.type||'') + ' ' + JSON.stringify(f.meta||{})).toLowerCase();
+    if (!hay.includes(findFilter.text)) return false;
+  }
+  return true;
+}
+
+let findSearchTimer = null;
+window.onFindSearch = function(v) {
+  clearTimeout(findSearchTimer);
+  findSearchTimer = setTimeout(() => { findFilter.text = v.trim().toLowerCase(); if (selJobID) refreshJobDetail(true); }, 200);
+};
+window.setFindSev = function(s) {
+  findFilter.sev = s;
+  document.querySelectorAll('#find-sev .sev-chip').forEach(c => c.classList.toggle('on', c.dataset.sev === s));
+  if (selJobID) refreshJobDetail(true);
+};
+window.setFindOwasp = function(v) { findFilter.owasp = v; if (selJobID) refreshJobDetail(true); };
+window.toggleFindOwasp = function(v) {
+  findFilter.owasp = (findFilter.owasp === v) ? 'all' : v;
+  document.getElementById('find-owasp').value = findFilter.owasp;
+  if (selJobID) refreshJobDetail(true);
+};
+
+function renderFindSummary(sevCounts, owaspCounts, shown, totalAll) {
+  document.getElementById('find-meta').textContent = `${shown.toLocaleString()} / ${totalAll.toLocaleString()} findings`;
+  const sel = document.getElementById('find-owasp');
+  const cats = Object.keys(owaspCounts).sort();
+  sel.innerHTML = '<option value="all">All OWASP</option>' +
+    cats.map(c => `<option value="${esc(c)}" ${c===findFilter.owasp?'selected':''}>${esc(c)} (${owaspCounts[c]})</option>`).join('');
+  document.getElementById('find-owasp-strip').innerHTML = cats.map(c =>
+    `<span class="owasp-pill ${c===findFilter.owasp?'on':''}" onclick="toggleFindOwasp('${esc(c)}')">${esc(c.split(':')[0])} · ${owaspCounts[c]}</span>`
+  ).join('') || '<span style="font-size:9px;color:var(--txt3);font-family:var(--mono)">No OWASP-classified findings yet</span>';
+}
+
+// Virtualized tables
+function initVirtualTables() {
+  document.querySelectorAll('#findings-sections .vt-scroll').forEach(sc => {
+    if (sc.dataset.init) return;
+    sc.dataset.init = '1';
+    let raf = null;
+    sc.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = null; renderVT(sc); });
+    });
+    renderVT(sc);
+  });
+}
+
+window.renderVT = function(sc) {
+  const id = sc.dataset.vtid, d = vtData[id];
+  if (!d) return;
+  const tbody = document.getElementById(id);
+  if (!tbody) return;
+  const n = d.findings.length;
+  const vh = sc.clientHeight || 440;
+  const st = sc.scrollTop;
+  const over = 6;
+  const start = Math.max(0, Math.floor(st / VT_ROW_H) - over);
+  const end = Math.min(n, Math.ceil((st + vh) / VT_ROW_H) + over);
+  const ncols = d.cols.length;
+  let html = '';
+  if (start > 0) html += `<tr class="vt-pad"><td colspan="${ncols}" style="height:${start*VT_ROW_H}px"></td></tr>`;
+  for (let i = start; i < end; i++) {
+    const f = d.findings[i];
+    const sev = sevOf(f);
+    const rowCls = ['critical','high','medium','low','info'].includes(sev) ? `vuln-row-${sev === 'medium' ? 'med' : sev}` : '';
+    html += `<tr class="${rowCls}" onclick="showFindingDetail('${id}',${i})">` + getRowCells(d.mod, f, d.cols) + '</tr>';
+  }
+  if (end < n) html += `<tr class="vt-pad"><td colspan="${ncols}" style="height:${(n-end)*VT_ROW_H}px"></td></tr>`;
+  tbody.innerHTML = html;
+};
+
+function buildFindingSection(mod, findings) {
+  const div = document.createElement('div');
+  div.className = 'mod-section';
+  const modColor = {
+    dorking:'var(--v)',jsanalyzer:'var(--a)',vuln:'var(--r)',vuln_subdomains:'var(--r)',
+    subdomain:'var(--v)',httpprobe:'var(--g)',fuzz:'var(--a)',portscan:'var(--c)',
+    whois:'var(--p)',dnsrecon:'var(--c)',headers:'var(--a)',robotsitemap:'var(--g)',
+    backupcheck:'var(--r)',apidiscovery:'var(--c)',webvuln:'var(--r)',
+    passive_recon:'var(--v)',active_recon:'var(--c)',sast:'var(--a)',ai_analysis:'var(--g)',
+    acunetix:'var(--r)',crawler:'var(--g)',semgrep:'var(--a)',params:'var(--txt2)',priority:'var(--v)',
+  }[mod] || 'var(--txt3)';
+  const modIcon = {
+    dorking:'search',jsanalyzer:'search-code',vuln:'shield-alert',vuln_subdomains:'shield-alert',
+    subdomain:'globe',httpprobe:'radio',fuzz:'zap',portscan:'plug',whois:'file-text',
+    dnsrecon:'activity',headers:'shield',robotsitemap:'bot',backupcheck:'package',
+    apidiscovery:'link',webvuln:'bug',crawler:'spider',semgrep:'microscope',
+    params:'settings',priority:'bar-chart',passive_recon:'radar',active_recon:'antenna',
+    sast:'code-2',ai_analysis:'sparkles',acunetix:'shield-check',
+  }[mod] || 'file';
+
+  // Severity breakdown for section header
+  const sevCount = {};
+  findings.forEach(f => { const s = sevOf(f); sevCount[s] = (sevCount[s]||0)+1; });
+  const sevBadges = ['critical','high','medium','low'].filter(s=>sevCount[s])
+    .map(s => {
+      const col = {critical:'var(--r)',high:'var(--o)',medium:'var(--a)',low:'var(--g)'}[s];
+      return `<span style="font-size:8px;font-family:var(--mono);color:${col};background:${col}18;padding:1px 6px;border-radius:3px;border:1px solid ${col}33">${s[0].toUpperCase()} ${sevCount[s]}</span>`;
+    }).join('');
+
+  let extra = '';
+  if (selJobID) {
+    extra = `<div class="dl-bar">
+      <span class="dl-bar-label">Export</span>
+      <button class="dl-btn" onclick="event.stopPropagation();window.open('/api/download-module?job_id=${selJobID}&module=${mod}&format=json')">JSON</button>
+      <button class="dl-btn" onclick="event.stopPropagation();window.open('/api/download-module?job_id=${selJobID}&module=${mod}&format=csv')">CSV</button>`;
+    if (mod === 'subdomain') {
+      extra += `
+        <button class="dl-btn" onclick="event.stopPropagation();dlSubs('all')">All TXT</button>
+        <button class="dl-btn" onclick="event.stopPropagation();dlSubs('200')">200</button>
+        <button class="dl-btn" onclick="event.stopPropagation();dlSubs('403')">403</button>
+        <button class="dl-btn" onclick="event.stopPropagation();dlSubs('unreachable')">Dead</button>`;
+    }
+    extra += `</div>`;
+  }
+
+  div.innerHTML = `<div class="mod-hdr" onclick="this.parentElement.querySelector('.mod-body').classList.toggle('collapsed')">
+    <div class="mod-hdr-left">
+      <div class="mod-hdr-stripe" style="background:${modColor}"></div>
+      <i data-lucide="${modIcon}" style="width:13px;height:13px;color:${modColor};flex-shrink:0"></i>
+      <span class="mod-title" style="color:${modColor}">${mod.replace(/_/g,' ')}</span>
+      ${sevBadges}
+    </div>
+    <span class="mod-count">${findings.length}</span>
+  </div>
+  ${extra}
+  <div class="mod-body">${buildFindingTable(mod, findings)}</div>`;
+  return div;
+}
+
+function dlSubs(status) {
+  if (!selJobID) return;
+  window.open('/api/subdomains/download?job_id='+selJobID+'&status='+status);
+}
+
+function buildFindingTable(mod, findings) {
+  if (mod === 'subdomain' || mod === 'httpprobe') {
+    const groups = {'all': findings, '2xx': findings.filter(f => f.meta?.status_code >= 200 && f.meta?.status_code < 300),
+      '3xx': findings.filter(f => f.meta?.status_code >= 300 && f.meta?.status_code < 400),
+      '4xx': findings.filter(f => f.meta?.status_code >= 400 && f.meta?.status_code < 500),
+    };
+    const id = 'tab-' + mod + '-' + Math.random().toString(36).slice(2);
+    const tabs = Object.entries(groups).filter(([,v]) => v.length).map(([k,v]) =>
+      `<span class="stab t-${k} on" data-k="${k}" data-id="${id}" onclick="switchTab(this,'${id}')">${k.toUpperCase()} (${v.length})</span>`).join('');
+    const tables = Object.entries(groups).map(([k,v]) =>
+      `<div id="${id}-${k}" class="tab-pane${k==='all'?'':' hidden'}">${buildTable(mod, v)}</div>`).join('');
+    return `<div class="stabs">${tabs}</div>${tables}`;
+  }
+  return buildTable(mod, findings);
+}
+
+function buildTable(mod, findings) {
+  const cols = {
+    subdomain: ['Type','Subdomain','IP','Status','Source'],
+    httpprobe: ['Status','URL','Title','Server','Tech'],
+    jsanalyzer: ['Type','Value','File','Line'],
+    vuln: ['Severity','Name','URL','Template','Description'],
+    vuln_subdomains: ['Severity','Name','URL','Template'],
+    fuzz: ['Status','Path','Size'],
+    portscan: ['Port','Service','Banner'],
+    whois: ['Type','Value'],
+    dnsrecon: ['Record','Value','Name'],
+    headers: ['Severity','Header','Detail','URL'],
+    robotsitemap: ['Type','Path/URL','Source'],
+    backupcheck: ['Severity','Path','Detail','Status'],
+    apidiscovery: ['Severity','Type','URL','Detail'],
+    webvuln: ['Severity','Type','Target','Param','OWASP'],
+    dorking: ['Category','Dork Search Link'],
+    passive_recon: ['Type','Target','Severity','Title'],
+    active_recon: ['Type','Target','Severity','Title'],
+    sast: ['Type','Target','Severity','Title'],
+    ai_analysis: ['Severity','Hypothesis','Evidence'],
+    default: ['Type','Value'],
+  }[mod] || ['Type','Value'];
+  const id = 'vt' + (vtSeq++);
+  vtData[id] = { mod, findings, cols };
+  const head = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>`;
+  return `<div class="vt-scroll" data-vtid="${id}"><table class="vt-tbl">${head}<tbody id="${id}"></tbody></table></div>`;
+}
+
+function getRowCells(mod, f, cols) {
+  const m = f.meta || {};
+  const pill = (t, cls) => `<span class="pill ${cls||typeClass(t)}">${esc(t)}</span>`;
+  const sevPill = sev => pill(sev, sevClass(sev));
+  switch(mod) {
+    case 'subdomain': return `<td>${pill(f.type)}</td><td style="color:var(--c)">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.ip||'')}</td><td>${m.status_code?pill(m.status_code,scClass(m.status_code)):''}</td><td style="color:var(--txt3)">${esc(m.source||'')}</td>`;
+    case 'httpprobe': return `<td>${m.status?pill(m.status,scClass(m.status)):''}</td><td style="color:var(--c)">${esc(f.value)}</td><td>${esc(m.title||'')}</td><td style="color:var(--txt3)">${esc(m.server||'')}</td><td>${(m.tech||[]).map(t=>pill(t,'p-info')).join(' ')}</td>`;
+    case 'jsanalyzer': return `<td>${pill(f.type)}</td><td style="color:var(--a);max-width:200px">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.file||'')}</td><td style="color:var(--c);font-family:var(--mono)">${m.line||''}</td>`;
+    case 'vuln': case 'vuln_subdomains': return `<td>${sevPill(f.type)}</td><td>${esc(f.value)}</td><td style="color:var(--c)">${esc(m.url||'')}</td><td style="color:var(--txt3);font-size:9px">${esc(m.template_id||'')}</td><td style="font-size:9px;color:var(--txt2);max-width:180px">${esc(m.description||'')}</td>`;
+    case 'fuzz': return `<td>${m.status?pill(m.status,scClass(m.status)):''}</td><td style="color:var(--a)">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.size||'')}</td>`;
+    case 'portscan': return `<td style="color:var(--c)">${esc(f.value)}</td><td style="color:var(--txt2)">${esc(m.service||f.type||'')}</td><td style="color:var(--txt3)">${esc(m.banner||'')}</td>`;
+    case 'whois': return `<td>${pill(f.type)}</td><td style="color:var(--c)">${esc(f.value)}</td>`;
+    case 'dnsrecon': return `<td>${pill(f.type)}</td><td style="color:var(--c);max-width:250px">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.name||'')}</td>`;
+    case 'headers': return `<td>${sevPill(m.severity||'info')}</td><td style="color:var(--a)">${esc(f.value)}</td><td style="font-size:10px">${esc(m.detail||'')}</td><td style="color:var(--txt3);font-size:9px">${esc(m.url||'')}</td>`;
+    case 'robotsitemap': return `<td>${pill(f.type)}</td><td style="color:var(--c);max-width:250px">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.source||'')}</td>`;
+    case 'backupcheck': return `<td>${sevPill(m.severity||'info')}</td><td><a href="${esc(m.url)}" target="_blank" style="color:var(--r);text-decoration:underline;text-underline-offset:2px">${esc(f.value)}</a></td><td style="font-size:10px">${esc(m.detail||'')}</td><td>${m.status?pill(m.status,scClass(m.status)):''}</td>`;
+    case 'apidiscovery': return `<td>${sevPill(m.severity||'medium')}</td><td>${pill(f.type)}</td><td style="color:var(--c);font-size:10px">${esc(f.value)}</td><td style="font-size:10px">${esc(m.detail||'')}</td>`;
+    case 'webvuln': return `<td>${sevPill(m.severity||sevOf(f))}</td><td>${pill(f.type)}</td><td style="color:var(--r)" title="${esc(f.value)}">${esc(f.value)}</td><td style="color:var(--txt3)">${esc(m.parameter||'')}</td><td style="color:#c4b5fd;font-size:9px">${esc(m.owasp||'')}</td>`;
+    case 'dorking': return `<td>${pill(f.type)}</td><td><a href="${esc(m.url)}" target="_blank" style="color:var(--v);text-decoration:none">${esc(f.value)}</a></td>`;
+    case 'passive_recon': case 'active_recon': case 'sast': {
+      const sev = m.severity || f.type || 'info';
+      return `<td>${pill(f.type,'p-info')}</td><td style="color:var(--c)">${esc(f.value)}</td><td>${pill(sev,sevClass(sev))}</td><td style="max-width:300px">${esc(m.title||m.description||'')}</td>`;
+    }
+    case 'ai_analysis': {
+      const sev = m.severity || 'info';
+      return `<td>${pill(sev,sevClass(sev))}</td><td style="color:var(--txt);max-width:280px;font-size:10px">${esc(m.hypothesis||f.value||'')}</td><td style="color:var(--txt3);font-size:9px;max-width:200px">${esc(m.evidence||m.description||'')}</td>`;
+    }
+    default: return `<td>${pill(f.type)}</td><td>${esc(f.value)}</td>`;
+  }
+}
+
+function switchTab(el, id) {
+  const parent = el.closest('.mod-body');
+  parent.querySelectorAll('.stab').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  parent.querySelectorAll('.tab-pane').forEach(x => x.classList.add('hidden'));
+  const pane = document.getElementById(id + '-' + el.dataset.k);
+  if (pane) {
+    pane.classList.remove('hidden');
+    const sc = pane.querySelector('.vt-scroll');
+    if (sc) renderVT(sc);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// OBSERVATIONS
+// ══════════════════════════════════════════════════════════════
+let openObs = new Set();
+let obsSeverityFilter = 'all';
+
+window.setObsSevFilter = function(sev) {
+  obsSeverityFilter = sev;
+  document.querySelectorAll('.obs-sev-btn').forEach(b => b.classList.toggle('on', b.dataset.sev === sev));
+  renderObs(window.currentObsData || []);
+};
+
+let lastObsSig = null;
+async function refreshObs(force) {
+  if (!selJobID) return;
+  try {
+    const r = await fetch(`/api/observations?job_id=${selJobID}`);
+    if (!r.ok) return;
+    const obs = await r.json() || [];
+    window.currentObsData = obs;
+    const sig = selJobID + '|' + obs.length + '|' + obs.map(o => o.id || o.title).join(',');
+    if (!force && sig === lastObsSig) return;
+    lastObsSig = sig;
+    renderObs(obs);
+  } catch {}
+}
+
+window.toggleObs = function(el, id) {
+  const c = el.closest('.obs-card');
+  c.classList.toggle('open');
+  if (c.classList.contains('open')) openObs.add(id);
+  else openObs.delete(id);
+};
+
+function renderObs(obs) {
+  const el = document.getElementById('obs-list');
+  const sevBar = document.getElementById('obs-sev-bar');
+  document.getElementById('obs-empty').style.display = obs.length ? 'none' : '';
+  const counts = {all:obs.length, critical:0, high:0, medium:0, low:0, info:0};
+  obs.forEach(o => { if (counts[o.severity] !== undefined) counts[o.severity]++; });
+  sevBar.innerHTML = ['all','critical','high','medium','low','info'].map(s =>
+    `<button class="obs-sev-btn ${s} ${obsSeverityFilter===s?'on':''}" data-sev="${s}" onclick="setObsSevFilter('${s}')">${s.toUpperCase()} <span style="opacity:.6">(${counts[s]||0})</span></button>`
+  ).join('');
+  const filtered = obsSeverityFilter === 'all' ? obs : obs.filter(o => o.severity === obsSeverityFilter);
+  el.innerHTML = '';
+  filtered.sort((a,b) => b.score - a.score).forEach((o, oIdx) => {
+    const cid = o.id || o.title;
+    const card = document.createElement('div');
+    card.className = `obs-card sev-${o.severity} ${openObs.has(cid) ? 'open' : ''}`;
+    const confColor = o.confidence >= 75 ? 'var(--g)' : o.confidence >= 50 ? 'var(--a)' : 'var(--r)';
+    card.innerHTML = `<div class="obs-hdr" onclick="toggleObs(this, '${esc(cid)}')">
+      <div class="obs-hdr-row">
+        <span class="pill ${sevClass(o.severity)}">${o.severity}</span>
+        <span class="score-ring"><span class="score-val">${o.score}</span>pts</span>
+      </div>
+      <div class="obs-title">${esc(o.title)}</div>
+      <div class="obs-meta"><span style="color:var(--c)">${esc(o.asset||'').slice(0,60)}</span> · conf: ${o.confidence}%</div>
+      <div class="conf-bar"><div class="conf-fill" style="width:${o.confidence}%;background:${confColor}"></div></div>
+    </div>
+    <div class="obs-body">
+      <div style="font-size:9px;color:var(--txt3);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px">Evidence</div>
+      ${(o.evidence||[]).map((e, eIdx) => {
+        let evidHTML = `<div class="obs-evid"><span style="color:var(--c)">[${e.source}]</span> <span style="color:var(--v)">${e.type}</span>${e.line?` <span style="color:var(--txt3)">:${e.line}</span>`:''}<br/>${esc(e.value||'').slice(0,180)}`;
+        if (e.request || e.response) {
+          const domId = `evid-http-${oIdx}-${eIdx}`;
+          evidHTML += `<br/><button onclick="toggleEvidenceHTTP('${domId}')" style="margin-top:6px;padding:3px 8px;font-size:8px;border:1px solid var(--brd);border-radius:4px;background:var(--sur3);color:var(--txt2);cursor:pointer;font-weight:700">Inspect Request/Response</button>
+          <div id="${domId}" style="display:none;margin-top:8px;flex-direction:column;gap:6px;border:1px solid var(--brd2);border-radius:7px;padding:8px;background:var(--bg)">
+            ${e.request ? `<div style="font-family:var(--mono);font-size:8px;color:var(--txt3)">REQUEST</div><pre class="fhttp-pre" style="max-height:160px;overflow-y:auto;background:rgba(0,0,0,0.15);padding:6px;border-radius:4px;font-size:9px">${esc(e.request)}</pre>` : ''}
+            ${e.response ? `<div style="font-family:var(--mono);font-size:8px;color:var(--txt3);margin-top:4px">RESPONSE</div><pre class="fhttp-pre" style="max-height:160px;overflow-y:auto;background:rgba(0,0,0,0.15);padding:6px;border-radius:4px;font-size:9px">${esc(e.response)}</pre>` : ''}
+          </div>`;
+        }
+        evidHTML += `</div>`;
+        return evidHTML;
+      }).join('')}
+      <div class="obs-why">${esc(o.why_it_matters||'')}</div>
+      <div style="font-size:9px;color:var(--txt3);margin:5px 0 2px;text-transform:uppercase;letter-spacing:1px">Suggested Test</div>
+      <div class="obs-test">${esc(o.suggested_test||'')}</div>
+      <div class="obs-tags" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+        <div style="display:flex;gap:5px">${(o.tags||[]).map(t=>`<span class="obs-tag">${esc(t)}</span>`).join('')}</div>
+        <div style="display:flex;gap:5px">
+          <button onclick="copyObs('${esc(o.title).replace(/'/g,"\\'")}') " style="background:var(--sur3);color:var(--txt);border:1px solid var(--brd);padding:3px 8px;border-radius:4px;cursor:pointer;font-size:9px;font-weight:700">Copy</button>
+          <button onclick="sendToAI('${esc(o.title).replace(/'/g,"\\'")}','${esc(o.asset||'').replace(/'/g,"\\'")}') " style="background:var(--v);color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:9px;font-weight:700">Ask AI</button>
+        </div>
+      </div>
+    </div>`;
+    el.appendChild(card);
+  });
+}
+
+window.toggleEvidenceHTTP = function(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+};
+
+window.sendToAI = async function(title, asset) {
+  switchRTab('ai');
+  const inp = document.getElementById('ai-ask-input');
+  inp.value = `Analyze: ${title} at ${asset}. Produce full PoC with exploitation steps and impact analysis.`;
+  await askAI();
+};
+
+window.copyObs = async function(title) {
+  const o = (window.currentObsData || []).find(x => x.title === title);
+  if(!o) return;
+  let txt = `Finding: ${o.title}\nSeverity: ${o.severity} (Score: ${o.score})\nAsset: ${o.asset||'N/A'}\n\nEvidence:\n`;
+  (o.evidence||[]).forEach(e => { txt += `[${e.source}] ${e.type}${e.line?`:${e.line}`:''}\n${e.value}\n`; });
+  txt += `\nWhy:\n${o.why_it_matters||''}\n\nSuggested Test:\n${o.suggested_test||''}\n`;
+  try { await navigator.clipboard.writeText(txt); alert('Copied!'); } catch { alert('Failed to copy'); }
+};
+
+// ══════════════════════════════════════════════════════════════
+// AI ASK
+// ══════════════════════════════════════════════════════════════
+async function autoPoC() {
+  document.getElementById('ai-ask-input').value = 'Draft a full Bug Bounty Report with step-by-step PoCs for the most critical findings in this scan.';
+  await askAI();
+}
+
+async function askAI() {
+  const btn = document.getElementById('ai-ask-btn');
+  const inp = document.getElementById('ai-ask-input');
+  const hist = document.getElementById('ai-chat-history');
+  const q = inp.value.trim();
+  if (!q || !selJobID) return;
+  const udiv = document.createElement('div');
+  udiv.className = 'chat-msg chat-usr';
+  udiv.textContent = q;
+  hist.appendChild(udiv);
+  inp.value = '';
+  btn.disabled = true; btn.textContent = 'Thinking…';
+  const adiv = document.createElement('div');
+  adiv.className = 'chat-msg chat-ai';
+  adiv.textContent = 'Analyzing scan context…';
+  hist.appendChild(adiv);
+  hist.scrollTop = hist.scrollHeight;
+  try {
+    const useWeb = document.getElementById('use-web-chk')?.checked || false;
+    const body = { job_id: selJobID, prompt: q, web: useWeb };
+    const r = await fetch('/api/ai-analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const d = await r.json();
+    adiv.innerHTML = marked.parse(d.response || d.error || 'No response');
+  } catch(e) { adiv.textContent = 'Error: ' + e.message; }
+  hist.scrollTop = hist.scrollHeight;
+  btn.disabled = false; btn.textContent = 'Ask AI';
+}
+
+// ══════════════════════════════════════════════════════════════
+// JOB SUBMIT
+// ══════════════════════════════════════════════════════════════
+async function submitJob() {
+  let target = document.getElementById('inp-target').value.trim();
+  const type = document.getElementById('inp-type').value;
+  if (!target && type === 'sast') {
+    target = (document.getElementById('pipe-sast-dir')?.value.trim() || 'local-sast');
+  }
+  if (!target) { document.getElementById('inp-target').focus(); return; }
+  const opts = {};
+  if (type === 'recon_pipeline') {
+    opts.ai_analyze   = document.getElementById('pipe-ai')?.checked ?? true;
+    opts.skip_passive = !(document.getElementById('pipe-passive')?.checked ?? true);
+    opts.skip_active  = !(document.getElementById('pipe-active')?.checked ?? true);
+    const sd = document.getElementById('pipe-sast-dir')?.value.trim();
+    if (sd) opts.source_dir = sd;
+    const sk = document.getElementById('pipe-shodan')?.value.trim();
+    if (sk) opts.shodan_key = sk;
+    const gh = document.getElementById('pipe-github')?.value.trim();
+    if (gh) opts.github_token = gh;
+  } else if (type === 'sast') {
+    opts.ai_analyze = document.getElementById('pipe-ai')?.checked ?? true;
+    const sd = document.getElementById('pipe-sast-dir')?.value.trim();
+    if (sd) opts.source_dir = sd;
+    if (!sd) { alert('SAST needs a source directory'); return; }
+  }
+  collectAdvOpts(opts);
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true; btn.textContent = 'Launching…';
+  liveSteps = {};
+  const id = 'j-' + Date.now().toString(36);
+  try {
+    const r = await fetch('/api/jobs', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({id, target, type, options: opts})
+    });
+    if (!r.ok) throw new Error(await r.text());
+    await loadJobs();
+    selectJob(id);
+  } catch(e) { alert('Error: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Launch Scan';
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADVANCED OPTIONS
+// ══════════════════════════════════════════════════════════════
+const PAYLOAD_SETS = ['xss','sqli','lfi','ssti','ssrf','cmdi','nosqli','traversal','crlf'];
+const PAYLOAD_ENCS = ['url','double-url','base64','html'];
+
+function chip(label) {
+  const s = document.createElement('span');
+  s.textContent = label;
+  s.className = 'sev-chip';
+  s.style.cursor = 'pointer';
+  s.dataset.val = label;
+  s.onclick = () => s.classList.toggle('on');
+  return s;
+}
+function initAdvOpts() {
+  const ps = document.getElementById('adv-payload-sets');
+  const pe = document.getElementById('adv-payload-encs');
+  if (ps && !ps.dataset.init) { ps.dataset.init='1'; PAYLOAD_SETS.forEach(n=>ps.appendChild(chip(n))); }
+  if (pe && !pe.dataset.init) { pe.dataset.init='1'; PAYLOAD_ENCS.forEach(n=>pe.appendChild(chip(n))); }
+  if (window.lucide) lucide.createIcons();
+}
+function pickedChips(id) {
+  return [...document.querySelectorAll('#'+id+' .sev-chip.on')].map(c=>c.dataset.val);
+}
+function collectAdvOpts(opts) {
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  if (v('adv-auth-cookie')) opts.auth_cookie = v('adv-auth-cookie').replace(/^cookie:\s*/i,'');
+  if (v('adv-auth-bearer')) opts.auth_bearer = v('adv-auth-bearer');
+  if (v('adv-auth-header')) opts.auth_header = v('adv-auth-header');
+  if (v('adv-login-url'))   opts.login_url   = v('adv-login-url');
+  if (v('adv-login-user'))  opts.login_user  = v('adv-login-user');
+  if (v('adv-login-pass'))  opts.login_pass  = v('adv-login-pass');
+  if (v('adv-login-user-field')) opts.login_user_field = v('adv-login-user-field');
+  if (v('adv-login-pass-field')) opts.login_pass_field = v('adv-login-pass-field');
+  const sets = pickedChips('adv-payload-sets');
+  if (sets.length) opts.payload_sets = sets;
+  const encs = pickedChips('adv-payload-encs');
+  if (encs.length) opts.payload_encodings = encs;
+  const cp = v('adv-custom-payloads');
+  if (cp) opts.custom_payloads = cp.split('\n').map(s=>s.trim()).filter(Boolean);
+  const rps = parseFloat(v('adv-rate-rps')); if (rps > 0) opts.rate_limit_rps = rps;
+  const mc = parseInt(v('adv-max-conc')); if (mc > 0) opts.max_conc_per_host = mc;
+  const sh = v('adv-scope-hosts'); if (sh) opts.scope_hosts = sh.split(',').map(s=>s.trim()).filter(Boolean);
+  if (document.getElementById('adv-no-scope')?.checked) opts.no_scope = true;
+}
+
+// ══════════════════════════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════════════════════════
+function dlReport(fmt) { if (!selJobID) return; window.open(`/api/report?job_id=${selJobID}&format=${fmt}`); }
+function dlSarif() { if (!selJobID) return; window.open(`/api/sarif?job_id=${selJobID}`); }
+
+// ══════════════════════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════════════════════
+function switchRTab(name) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.rpanel').forEach(p => p.classList.remove('on'));
+  document.getElementById('rtab-' + name).classList.add('on');
+  document.getElementById('rpanel-' + name).classList.add('on');
+}
+
+// ══════════════════════════════════════════════════════════════
+// OVERALL ANALYSIS
+// ══════════════════════════════════════════════════════════════
+async function loadOverallAnalysis() {
+  if (!selJobID) return;
+  const el = document.getElementById('overall-content');
+  el.innerHTML = '<div style="color:var(--txt3);font-size:11px;text-align:center;padding:40px 10px"><div style="margin-bottom:12px">Checking for AI analysis…</div></div>';
+  try {
+    const r = await fetch(`/api/job-analysis?job_id=${selJobID}`);
+    if (r.status === 503) {
+      el.innerHTML = `<div style="text-align:center;padding:30px 10px">
+        <div style="color:var(--r);font-size:13px;font-weight:700;margin-bottom:8px">Ollama Not Running</div>
+        <div style="color:var(--txt3);font-size:11px">Start Ollama to enable AI analysis.</div>
+      </div>`;
+      return;
+    }
+    if (!r.ok) {
+      el.innerHTML = `<div style="text-align:center;padding:30px 10px">
+        <div style="color:var(--a);font-size:13px;font-weight:700;margin-bottom:12px">No AI Analysis Yet</div>
+        <div style="color:var(--txt3);font-size:11px;margin-bottom:16px">Analysis runs after scan. Click below to generate now.</div>
+        <button onclick="regenOverallAnalysis()" style="background:linear-gradient(135deg,var(--v2),var(--v));color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700">Generate Analysis</button>
+      </div>`;
+      return;
+    }
+    const d = await r.json();
+    window.currentOverallAnalysisData = d;
+    let html = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;gap:7px;flex-wrap:wrap">
+      <button onclick="regenOverallAnalysis()" style="background:var(--sur3);color:var(--txt2);border:1px solid var(--brd2);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;display:flex;align-items:center;gap:4px"><i data-lucide="refresh-cw" style="width:9px;height:9px"></i> Regen</button>
+      <button onclick="copyOverallAnalysis('markdown')" style="background:var(--sur3);color:var(--txt);border:1px solid var(--brd2);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:600">Copy MD</button>
+      <button onclick="copyOverallAnalysis('json')" style="background:var(--sur3);color:var(--txt);border:1px solid var(--brd2);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:600">Copy JSON</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px;padding:10px;background:var(--sur2);border-radius:8px;border:1px solid var(--brd)">
+      <div>
+        <div style="font-size:9px;color:var(--txt3);text-transform:uppercase">Overall Risk</div>
+        <div style="font-size:26px;font-weight:700;color:${d.overall_risk>=8?'var(--r)':d.overall_risk>=5?'var(--a)':'var(--v)'};font-family:var(--mono)">${d.overall_risk}/10</div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:2px">${esc(d.risk_justification||'')}</div>
+      </div>
+      <div style="text-align:right;max-width:55%">
+        <div style="font-size:9px;color:var(--txt3);text-transform:uppercase">Top Target</div>
+        <div style="font-size:10px;color:var(--c);font-family:var(--mono);word-break:break-all">${esc(d.top_target||'N/A')}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;padding:10px;background:rgba(239,68,68,.05);border-left:3px solid var(--r);border-radius:4px">
+      <div style="font-size:9px;color:var(--r);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Key Insight</div>
+      <div style="font-size:11px;color:var(--txt)">${esc(d.key_insight||'')}</div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--txt);margin-bottom:7px;border-bottom:1px solid var(--brd);padding-bottom:4px">Executive Summary</div>
+    <div style="font-size:11px;color:var(--txt2);line-height:1.65;margin-bottom:18px">${marked.parse(d.executive_summary||'*No summary generated*')}</div>`;
+
+    if (d.attack_chains && d.attack_chains.length) {
+      html += `<div style="font-size:11px;font-weight:700;color:var(--txt);margin-bottom:7px;border-bottom:1px solid var(--brd);padding-bottom:4px;display:flex;align-items:center;gap:5px"><i data-lucide="git-merge" style="width:11px;height:11px;color:var(--v)"></i> Attack Chains</div>`;
+      d.attack_chains.forEach(c => {
+        const sc = c.severity==='critical'?'p-crit':c.severity==='high'?'p-high':c.severity==='medium'?'p-med':'p-low';
+        html += `<div style="margin-bottom:9px;padding:10px;background:var(--sur2);border:1px solid var(--brd);border-radius:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <strong style="font-size:11px;color:var(--txt)">${esc(c.title)}</strong>
+            <span class="pill ${sc}">${esc(c.severity)}</span>
+          </div>
+          <div style="font-size:10px;color:var(--txt2);margin-bottom:5px"><strong>Impact:</strong> ${esc(c.impact)}</div>
+          <div style="font-size:9px;color:var(--txt3);font-family:var(--mono)">${(c.steps||[]).map(s=>`<div style="margin-top:2px">- ${esc(s)}</div>`).join('')}</div>
+        </div>`;
+      });
+    }
+
+    if (d.endpoint_vulnerabilities && d.endpoint_vulnerabilities.length) {
+      html += `<div style="font-size:11px;font-weight:700;color:var(--txt);margin-bottom:7px;border-bottom:1px solid var(--brd);padding-bottom:4px;margin-top:18px;display:flex;align-items:center;gap:5px"><i data-lucide="target" style="width:11px;height:11px;color:var(--a)"></i> Vulnerable Endpoints</div>`;
+      d.endpoint_vulnerabilities.forEach(ev => {
+        html += `<div style="margin-bottom:7px;padding:9px;background:var(--sur2);border:1px solid var(--brd);border-radius:6px">
+          <div style="font-size:10px;color:var(--c);font-family:var(--mono);margin-bottom:5px;font-weight:600">${esc(ev.endpoint)}</div>
+          ${ev.vulnerabilities?.length?`<div style="font-size:9px;color:var(--txt2);display:flex;flex-wrap:wrap;gap:3px"><strong style="color:var(--r)">Vulns:</strong>${ev.vulnerabilities.map(v=>`<span style="background:rgba(239,68,68,.1);padding:1px 5px;border-radius:3px;color:var(--r)">${esc(v)}</span>`).join('')}</div>`:''}
+          ${ev.exposed_data?.length?`<div style="font-size:9px;color:var(--txt2);display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><strong style="color:var(--a)">Data:</strong>${ev.exposed_data.map(ed=>`<span style="background:rgba(245,158,11,.1);padding:1px 5px;border-radius:3px;color:var(--a)">${esc(ed)}</span>`).join('')}</div>`:''}
+        </div>`;
+      });
+    }
+
+    if (d.exploit_pocs && d.exploit_pocs.length) {
+      html += `<div style="font-size:11px;font-weight:700;color:var(--txt);margin-bottom:7px;border-bottom:1px solid var(--brd);padding-bottom:4px;margin-top:18px;display:flex;align-items:center;gap:5px"><i data-lucide="terminal" style="width:11px;height:11px;color:var(--r)"></i> Exploit PoCs</div>`;
+      d.exploit_pocs.forEach(poc => {
+        const sc = poc.severity==='critical'?'p-crit':poc.severity==='high'?'p-high':poc.severity==='medium'?'p-med':'p-low';
+        const pocId = 'poc-' + Math.random().toString(36).slice(2);
+        html += `<div style="margin-bottom:9px;padding:11px;background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.18);border-radius:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <strong style="font-size:10px;color:var(--txt)">${esc(poc.title)}</strong>
+            <div style="display:flex;align-items:center;gap:5px">
+              <span style="font-size:8px;color:var(--txt3);font-family:var(--mono);background:var(--sur3);padding:1px 5px;border-radius:3px">${esc(poc.tool||'curl')}</span>
+              <span class="pill ${sc}">${esc(poc.severity)}</span>
+            </div>
+          </div>
+          <div style="font-size:9px;color:var(--txt3);margin-bottom:7px">${esc(poc.description||'')}</div>
+          <div style="position:relative">
+            <pre id="${pocId}" style="background:var(--sur2);border:1px solid var(--brd);border-radius:4px;padding:9px 34px 9px 9px;font-size:10px;font-family:var(--mono);color:var(--c);overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:0">${esc(poc.command||'')}</pre>
+            <button onclick="copyPoC('${pocId}')" style="position:absolute;top:5px;right:5px;background:var(--sur3);border:1px solid var(--brd2);color:var(--txt2);padding:2px 6px;border-radius:3px;cursor:pointer;font-size:8px">copy</button>
+          </div>
+        </div>`;
+      });
+    }
+
+    if (d.manual_checklist && d.manual_checklist.length) {
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;margin-bottom:7px;border-bottom:1px solid var(--brd);padding-bottom:4px">
+        <div style="font-size:11px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:5px"><i data-lucide="clipboard-check" style="width:11px;height:11px;color:var(--g)"></i> Pentest Checklist</div>
+        <button onclick="regenChecklist()" style="background:var(--sur3);color:var(--txt2);border:1px solid var(--brd2);padding:3px 7px;border-radius:4px;cursor:pointer;font-size:8px">Refresh</button>
+      </div>`;
+      const catColors = {auth:'var(--r)',injection:'var(--a)',logic:'var(--v)',exposure:'var(--c)',config:'var(--txt3)'};
+      d.manual_checklist.sort((a,b) => a.priority - b.priority).forEach((item, idx) => {
+        const catColor = catColors[item.category] || 'var(--txt3)';
+        const checkId = `chk-${idx}-${Math.random().toString(36).slice(2)}`;
+        html += `<div style="display:flex;gap:7px;align-items:flex-start;margin-bottom:7px;padding:9px;background:var(--sur2);border:1px solid var(--brd);border-radius:6px">
+          <input type="checkbox" id="${checkId}" style="margin-top:2px;cursor:pointer;accent-color:var(--g)" onchange="this.closest('div').style.opacity=this.checked?'0.45':'1'" ${item.done?'checked':''}>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+              <label for="${checkId}" style="font-size:10px;color:var(--txt);cursor:pointer;font-weight:600">${esc(item.description)}</label>
+              <div style="display:flex;gap:3px;flex-shrink:0">
+                <span style="font-size:8px;font-family:var(--mono);color:${catColor};background:rgba(255,255,255,.04);padding:1px 5px;border-radius:3px">${esc(item.category)}</span>
+                <span style="font-size:8px;color:var(--txt3);background:var(--sur3);padding:1px 5px;border-radius:3px">P${item.priority||'?'}</span>
+              </div>
+            </div>
+            ${item.target?`<div style="font-size:9px;font-family:var(--mono);color:var(--c);margin-bottom:2px">${esc(item.method||'GET')} ${esc(item.target)}</div>`:''}
+            ${item.notes?`<div style="font-size:9px;color:var(--txt3);margin-top:2px;background:var(--sur3);padding:3px 6px;border-radius:3px;font-family:var(--mono)">${esc(item.notes)}</div>`:''}
+          </div>
+        </div>`;
+      });
+    }
+
+    el.innerHTML = html;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) {
+    el.innerHTML = `<div style="color:var(--r);font-size:11px;text-align:center;padding:40px 10px">Error: ${e.message}</div>`;
+  }
+}
+
+window.copyPoC = function(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = el.parentElement.querySelector('button');
+    if (btn) { const orig = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = orig, 1500); }
+  }).catch(()=>{});
+};
+
+window.regenChecklist = async function() {
+  if (!selJobID) return;
+  const el = document.getElementById('overall-content');
+  const existing = el.innerHTML;
+  try {
+    const r = await fetch(`/api/vapt-checklist?job_id=${selJobID}`);
+    if (!r.ok) return;
+    const items = await r.json();
+    if (window.currentOverallAnalysisData) window.currentOverallAnalysisData.manual_checklist = items;
+    await loadOverallAnalysis();
+  } catch { el.innerHTML = existing; }
+};
+
+window.regenOverallAnalysis = async function() {
+  const el = document.getElementById('overall-content');
+  el.innerHTML = '<div style="color:var(--txt3);font-size:11px;text-align:center;padding:40px 10px"><div style="width:30px;height:30px;border:3px solid var(--brd);border-top-color:var(--v);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px"></div>Generating AI analysis… this may take 1-3 minutes</div>';
+  try {
+    const r = await fetch(`/api/job-analysis?job_id=${selJobID}&regen=1`);
+    if (!r.ok) {
+      const msg = await r.text();
+      el.innerHTML = `<div style="color:var(--r);font-size:11px;text-align:center;padding:40px 10px">${esc(msg)}</div>`;
+      return;
+    }
+    await loadOverallAnalysis();
+  } catch(e) {
+    el.innerHTML = `<div style="color:var(--r);font-size:11px;text-align:center;padding:30px 10px">Error: ${e.message}</div>`;
+  }
+};
+
+// ══════════════════════════════════════════════════════════════
+// ENDPOINTS TAB
+// ══════════════════════════════════════════════════════════════
+let allEndpoints = [];
+async function loadEndpoints() {
+  if (!selJobID) return;
+  try {
+    const r = await fetch(`/api/js-endpoints?job_id=${selJobID}`);
+    allEndpoints = (await r.json()) || [];
+    renderEndpoints(allEndpoints);
+  } catch { allEndpoints = []; }
+}
+function renderEndpoints(eps) {
+  const el = document.getElementById('ep-list');
+  if (!eps || !eps.length) {
+    el.innerHTML = '<div style="color:var(--txt3);text-align:center;padding:20px;font-size:11px">No endpoints discovered yet</div>';
+    return;
+  }
+  let html = '<table class="ep-table"><tr><th>Type</th><th>Endpoint</th><th>File</th><th>Line</th></tr>';
+  eps.forEach(ep => {
+    const badge = ep.type === 'endpoint' ? 'ep-api' : ep.type === 'external_url' ? 'ep-ext' : ep.type === 'dev_endpoint' ? 'ep-dev' : 'ep-stg';
+    html += `<tr><td><span class="ep-badge ${badge}">${esc(ep.type)}</span></td><td style="color:var(--c)">${esc(ep.endpoint)}</td><td style="color:var(--txt3);font-size:9px;max-width:100px;overflow:hidden;text-overflow:ellipsis">${esc(ep.file||'')}</td><td style="color:var(--txt3)">${ep.line||''}</td></tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+window.filterEndpoints = function() {
+  const q = (document.getElementById('ep-search')?.value || '').toLowerCase();
+  if (!q) return renderEndpoints(allEndpoints);
+  renderEndpoints(allEndpoints.filter(e => e.endpoint.toLowerCase().includes(q) || (e.file||'').toLowerCase().includes(q) || e.type.toLowerCase().includes(q)));
+};
+
+// ══════════════════════════════════════════════════════════════
+// JS REVIEW TAB
+// ══════════════════════════════════════════════════════════════
+let jsFiles = [], selJSFileId = null;
+
+async function loadJSFiles() {
+  if (!selJobID) return;
+  try {
+    const r = await fetch(`/api/js-files?job_id=${selJobID}`);
+    jsFiles = (await r.json()) || [];
+    renderJSFileTree();
+  } catch { jsFiles = []; }
+}
+function renderJSFileTree() {
+  const el = document.getElementById('js-file-tree');
+  if (!jsFiles.length) {
+    el.innerHTML = '<div style="color:var(--txt3);text-align:center;padding:15px;font-size:10px">No JS files downloaded</div>';
+    return;
+  }
+  el.innerHTML = jsFiles.map(f =>
+    `<div class="js-file-item ${f.id === selJSFileId ? 'sel' : ''}" onclick="loadJSContent(${f.id})">
+      <i data-lucide="file-code" style="width:10px;height:10px;color:var(--a)"></i> ${esc(f.name)}
+    </div>`
+  ).join('');
+  if (window.lucide) lucide.createIcons();
+}
+window.loadJSContent = async function(id) {
+  selJSFileId = id;
+  renderJSFileTree();
+  const viewer = document.getElementById('js-code-viewer');
+  const summary = document.getElementById('js-findings-summary');
+  viewer.innerHTML = '<div style="color:var(--txt3);text-align:center;padding:20px">Loading…</div>';
+  try {
+    const r = await fetch(`/api/js-content?id=${id}&job_id=${selJobID}`);
+    const data = await r.json();
+    const lines = (data.content || '').split('\n');
+    const findings = data.findings || [];
+    const findingLines = new Set(findings.map(f => f.line));
+    const findingMap = {};
+    findings.forEach(f => { if (!findingMap[f.line]) findingMap[f.line] = []; findingMap[f.line].push(f); });
+    if (findings.length) {
+      const types = {};
+      findings.forEach(f => { types[f.type] = (types[f.type]||0)+1; });
+      summary.innerHTML = '<div style="display:flex;gap:4px;flex-wrap:wrap">' + Object.entries(types).map(([t,c]) => `<span class="pill ${typeClass(t)}">${t}: ${c}</span>`).join('') + '</div>';
+    } else {
+      summary.innerHTML = '<span style="color:var(--txt3);font-size:10px">No findings in this file</span>';
+    }
+    let codeHtml = '<div class="code-viewer">';
+    lines.forEach((line, i) => {
+      const lineNum = i + 1;
+      const isHL = findingLines.has(lineNum);
+      let tooltip = isHL && findingMap[lineNum] ? findingMap[lineNum].map(f => `[${f.type}] ${f.value}`).join(' | ') : '';
+      codeHtml += `<div class="code-line ${isHL?'highlighted':''}" ${tooltip?`title="${esc(tooltip)}"`:''}>
+        <span class="code-ln">${lineNum}</span><span class="code-content">${esc(line)}</span></div>`;
+    });
+    codeHtml += '</div>';
+    viewer.innerHTML = codeHtml;
+    if (findings.length && findings[0].line) {
+      setTimeout(() => {
+        const target = viewer.querySelector('.highlighted');
+        if (target) target.scrollIntoView({behavior:'smooth', block:'center'});
+      }, 100);
+    }
+  } catch(e) { viewer.innerHTML = `<div style="color:var(--r);padding:10px">Error: ${e.message}</div>`; }
+};
+
+// ══════════════════════════════════════════════════════════════
+// AI STATUS
+// ══════════════════════════════════════════════════════════════
+setInterval(checkAI, 30000);
+setInterval(checkAcunetix, 60000);
+
+async function checkAI() {
+  try {
+    const r = await fetch('/api/ai-status');
+    const d = await r.json();
+    const pill = document.getElementById('ai-pill');
+    const dot  = document.getElementById('ai-dot');
+    const txt  = document.getElementById('ai-pill-txt');
+    if (d.available || d.payloads_enabled) {
+      pill.className = 'status-pill online'; dot.className = 'status-dot pulse';
+      const pBadge = d.payloads_enabled ? ' ⚡' : '';
+      txt.textContent = `AI · ${d.model || d.payload_model || 'offline'}${pBadge}`;
+      const sel = document.getElementById('ai-model-sel');
+      if (sel && d.models && d.models.length) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">auto-detect</option>' +
+          d.models.map(m => `<option value="${esc(m)}" ${m===d.model?'selected':''}>${esc(m)}</option>`).join('');
+        if (cur) sel.value = cur;
+      }
+    } else {
+      pill.className = 'status-pill offline'; dot.className = 'status-dot';
+      txt.textContent = 'AI · Offline';
+    }
+  } catch {}
+}
+
+async function changeAIModel(model) {
+  if (!model) return;
+  try {
+    await fetch('/api/ai-analyze', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model}) });
+    await checkAI();
+  } catch {}
+}
+
+// ══════════════════════════════════════════════════════════════
+// DELETE JOB
+// ══════════════════════════════════════════════════════════════
+async function deleteJob() {
+  if (!selJobID) return;
+  if (!confirm('Delete this job and all its findings?')) return;
+  try {
+    const r = await fetch(`/api/job/${selJobID}`, {method:'DELETE'});
+    if (r.ok || r.status === 404) {
+      selJobID = null;
+      document.getElementById('job-detail').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'flex';
+      document.getElementById('action-row').style.display = 'none';
+      await loadJobs();
+    } else { alert('Delete failed: ' + await r.text()); }
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ══════════════════════════════════════════════════════════════
+// ACUNETIX PANEL
+// ══════════════════════════════════════════════════════════════
+async function configureAcunetix() {
+  const url = document.getElementById('acx-url')?.value.trim();
+  const key = document.getElementById('acx-key')?.value.trim();
+  if (!url || !key) { alert('Enter both URL and API key'); return; }
+  try {
+    const r = await fetch('/api/acunetix/configure', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({base_url:url, api_key:key}) });
+    const d = await r.json();
+    const bar = document.getElementById('acunetix-status-bar');
+    if (d.success) {
+      bar.innerHTML = '<div style="background:rgba(34,197,94,.1);border:1px solid var(--g);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--g);font-weight:700">Acunetix connected successfully</div>';
+      checkAcunetixStatus();
+    } else {
+      bar.innerHTML = `<div style="background:rgba(239,68,68,.1);border:1px solid var(--r);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--r)">${esc(d.error||'Connection failed')}</div>`;
+    }
+  } catch(e) {
+    document.getElementById('acunetix-status-bar').innerHTML = `<div style="color:var(--r);font-size:11px">${e.message}</div>`;
+  }
+}
+
+async function checkAcunetixStatus() {
+  try {
+    const r = await fetch('/api/acunetix/status');
+    const d = await r.json();
+    const bar = document.getElementById('acunetix-status-bar');
+    if (!bar) return;
+    if (!d.configured) { bar.innerHTML = '<div style="color:var(--txt3);font-size:11px">Acunetix not configured.</div>'; return; }
+    if (d.ok) {
+      bar.innerHTML = `<div style="background:rgba(34,197,94,.08);border:1px solid var(--g);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--g)">Connected: ${esc(d.base_url)}</div>`;
+      document.getElementById('acx-url').value = d.base_url || '';
+    } else {
+      bar.innerHTML = `<div style="background:rgba(239,68,68,.08);border:1px solid var(--r);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--r)">${esc(d.error||'Cannot reach Acunetix')}</div>`;
+    }
+  } catch {}
+}
+
+// ══════════════════════════════════════════════════════════════
+// COPY ANALYSIS
+// ══════════════════════════════════════════════════════════════
+window.copyOverallAnalysis = async function(format) {
+  const d = window.currentOverallAnalysisData;
+  if (!d) return;
+  let text = '';
+  if (format === 'json') {
+    text = JSON.stringify(d, null, 2);
+  } else {
+    text = `# THE_ALMIGHTY Security Analysis\n\n## Executive Summary\n${d.executive_summary||'*No summary*'}\n\n`;
+    text += `**Risk:** ${d.overall_risk}/10\n**Top Target:** ${d.top_target}\n**Insight:** ${d.key_insight}\n\n`;
+    if (d.attack_chains?.length) { text += `## Attack Chains\n`; d.attack_chains.forEach(c=>{text+=`### ${c.title} (${c.severity})\nImpact: ${c.impact}\n`;c.steps.forEach(s=>text+=`- ${s}\n`);text+='\n';}); }
+    if (d.exploit_pocs?.length) { text += `\n## Exploit PoCs\n`; d.exploit_pocs.forEach(poc=>{text+=`### ${poc.title} [${poc.severity}]\n${poc.description}\n\`\`\`\n${poc.command}\n\`\`\`\n\n`;}); }
+    if (d.manual_checklist?.length) { text += `\n## Manual Checklist\n`; d.manual_checklist.sort((a,b)=>a.priority-b.priority).forEach((item,i)=>{text+=`${i+1}. [P${item.priority}][${item.category}] ${item.description}\n`; if(item.target)text+=`   ${item.method||'GET'} ${item.target}\n`; if(item.notes)text+=`   ${item.notes}\n`;}); }
+  }
+  try { await navigator.clipboard.writeText(text); alert('Copied!'); } catch { alert('Failed to copy'); }
+};
+
+// ══════════════════════════════════════════════════════════════
+// RESIZER
+// ══════════════════════════════════════════════════════════════
+const resizer = document.getElementById('right-resizer');
+const appGrid = document.querySelector('.app');
+if (resizer && appGrid) {
+  let isResizing = false;
+  resizer.addEventListener('mousedown', e => {
+    isResizing = true; resizer.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isResizing) return;
+    let nw = window.innerWidth - e.clientX;
+    if (nw < 280) nw = 280;
+    if (nw > 900) nw = 900;
+    appGrid.style.gridTemplateColumns = `260px 1fr ${nw}px`;
+  });
+  window.addEventListener('mouseup', () => {
+    if (isResizing) { isResizing = false; resizer.classList.remove('dragging'); document.body.style.cursor = ''; document.body.style.userSelect = ''; }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════════════════════
+function dot(id, cls) { const e = document.getElementById(id); if(e){e.className='log-dot '+cls;} }
+function status(t) { const e = document.getElementById('log-status'); if(e) e.textContent=t; }
+function setText(id, v) { const e = document.getElementById(id); if(e) e.textContent = v; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtTime(t) { return t ? new Date(t).toLocaleTimeString() : ''; }
+
+function typeClass(t) {
+  const s = String(t).toLowerCase();
+  if (s.includes('critical')) return 'p-crit';
+  if (s.includes('high')) return 'p-high';
+  if (s.includes('medium')) return 'p-med';
+  if (s.includes('low')) return 'p-low';
+  if (s.includes('info')) return 'p-info';
+  return `t-${s}`;
+}
+function sevClass(s) {
+  return {critical:'p-crit',high:'p-high',medium:'p-med',low:'p-low',info:'p-info'}[String(s).toLowerCase()] || 'p-def';
+}
+function scClass(c) {
+  c = parseInt(c);
+  if (c >= 200 && c < 300) return 'p-low';
+  if (c >= 300 && c < 400) return 'p-info';
+  if (c >= 400 && c < 500) return 'p-med';
+  if (c >= 500) return 'p-high';
+  return 'p-def';
+}
+
+// Initialize immediately
+if (document.readyState !== 'loading') {
+  if (window.lucide) lucide.createIcons();
+  checkAI();
+  checkAcunetixStatus();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) lucide.createIcons();
+  checkAI();
+  checkAcunetixStatus();
+});
+</script>
+
+<!-- FINDING DETAIL INSPECTOR -->
+<script>
+let currentFinding = null;
+window.showFindingDetail = function(vtid, idx) {
+  const d = vtData[vtid]; if(!d) return;
+  const f = d.findings[idx]; if(!f) return;
+  currentFinding = f;
+  const m = f.meta || {};
+  const sev = (m.severity || sevOf(f) || 'info');
+  document.getElementById('fmodal-sev').className = 'pill ' + sevClass(sev);
+  document.getElementById('fmodal-sev').textContent = sev;
+  document.getElementById('fmodal-type').textContent = (f.type||'').replace(/_/g,' ');
+
+  const tags = [];
+  ['wstg','owasp','cwe','surface','context','confidence','source','engine','cloud'].forEach(k=>{ if(m[k]) tags.push(`${k}: ${m[k]}`); });
+  if(m.verified!==undefined) tags.push(m.verified ? 'verified ✓' : 'needs-verify');
+  let html = tags.length ? `<div class="fmodal-tags">${tags.map(t=>`<span class="fmodal-tag" style="${t==='verified ✓'?'color:var(--g);border-color:var(--g)':t==='needs-verify'?'color:var(--a)':''}">${esc(t)}</span>`).join('')}</div>` : '';
+
+  html += row('Target', f.value);
+  const shown = new Set(['severity','owasp','cwe','surface','context','confidence','source','engine','cloud','wstg','verified','request','response']);
+  ['note','parameter','payload','signature','marker','vector','property','remote_addr','callback','token','issue','username','password','cve','product','version','banner','vendor','blocking','file','line','sink','method','type','tech','cms','kind','methods','header','missing','cookie','protocols','framework','paths'].forEach(k=>{
+    if(m[k]!==undefined && m[k]!=='' && !shown.has(k)){ shown.add(k); html += row(k, m[k]); }
+  });
+  if(m.evidence){ html += `<div><div class="fmodal-k" style="margin-bottom:4px">Evidence</div><div class="fmodal-evi">${esc(String(m.evidence))}</div></div>`; shown.add('evidence'); }
+  Object.keys(m).forEach(k=>{ if(!shown.has(k)){ html += row(k, m[k]); } });
+
+  document.getElementById('fmodal-body').innerHTML = html;
+  
+  // Render request/response immediately if present in metadata
+  const cont = document.getElementById('fmodal-http');
+  if (m.request || m.response) {
+    const statusLine = m.status ? `Status: ${m.status}\n` : '';
+    cont.innerHTML =
+      `<div class="fhttp-pane fhttp-req"><div class="fhttp-lbl"><span>Request</span><span>${esc(f.value)}</span></div><pre class="fhttp-pre">${esc(m.request || '')}</pre></div>`+
+      `<div class="fhttp-pane fhttp-res"><div class="fhttp-lbl"><span>Response</span></div><pre class="fhttp-pre">${statusLine}${esc(m.response || '')}</pre></div>`;
+  } else {
+    cont.innerHTML = '';
+  }
+  
+  document.getElementById('fmodal').classList.add('on');
+
+  function row(k,v){ return `<div class="fmodal-row"><div class="fmodal-k">${esc(k)}</div><div class="fmodal-v">${esc(typeof v==='object'?JSON.stringify(v):String(v))}</div></div>`; }
+};
+
+window.closeFindingModal = function() { document.getElementById('fmodal').classList.remove('on'); };
+window.copyFinding = function() { if(currentFinding) navigator.clipboard.writeText(JSON.stringify(currentFinding,null,2)).then(()=>{},()=>{}); };
+
+window.replayFinding = async function(btn) {
+  if(!currentFinding) return;
+  const m = currentFinding.meta || {};
+  const cont = document.getElementById('fmodal-http');
+  cont.innerHTML = '<div style="color:var(--txt3);font-size:10px;padding:4px 0">Sending request…</div>';
+  if(btn){ btn.disabled = true; btn.textContent = 'Sending…'; }
+  try {
+    const r = await fetch('/api/replay', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ endpoint: currentFinding.value, surface: m.surface||'', parameter: m.parameter||'', payload: m.payload||'' }) });
+    const d = await r.json();
+    if(d.error){ cont.innerHTML = `<div style="color:var(--r);font-size:10px">Replay failed: ${esc(d.error)}</div>`; return; }
+    const respHead = `Status: ${d.response_status} · ${d.elapsed_ms}ms\n${d.response_headers||''}`;
+    cont.innerHTML =
+      `<div class="fhttp-pane fhttp-req"><div class="fhttp-lbl"><span>Request</span><span>${esc(currentFinding.value)}</span></div><pre class="fhttp-pre">${esc(d.request||'')}</pre></div>`+
+      `<div class="fhttp-pane fhttp-res"><div class="fhttp-lbl"><span>Response</span><span>${d.response_status}</span></div><pre class="fhttp-pre">${esc(respHead)}\n\n${esc((d.response_body||'').slice(0,8000))}</pre></div>`;
+  } catch(e){ cont.innerHTML = `<div style="color:var(--r);font-size:10px">${esc(e.message)}</div>`; }
+  finally { if(btn){ btn.disabled=false; btn.textContent='Request / Response'; } }
+};
+
+window.askAIaboutFinding = function() {
+  if(!currentFinding) return;
+  closeFindingModal(); switchRTab('ai');
+  const m = currentFinding.meta||{};
+  document.getElementById('ai-ask-input').value = `Explain and produce a PoC for: type=${currentFinding.type}, target=${currentFinding.value}, param=${m.parameter||''}, payload=${m.payload||''}, surface=${m.surface||''}. Include exploitation steps and remediation.`;
+  askAI();
+};
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeFindingModal(); });
+</script>
+</body>
+</html>
